@@ -1,7 +1,3 @@
-# Template
-
-
-
 ## Getting started
 
 Welcome to your LCOM code repository. This is where your team should deliver all the required artifacts, including code.
@@ -67,15 +63,15 @@ We declare that:
 4. We have not used AI tools to generate complete solutions that we present as entirely our own unaided work, and we have avoided plagiarism, whether from AI outputs or other sources.  
 5. If asked, we will provide details of which tools we used, for which files or parts of the project, and how we verified and adapted their outputs.
 
-Signed: `<student name>`, `<student name>`, `<student name>`, `<student name>`  
-Date: `<date>`
+Signed: `<Pedro Vieira>`, `<Pedro Lopes>`, `<Pedro Babo>`, `<Flavio Magalhaes>`  
+Date: `<10/03/2026>`
 
 ## Authors and acknowledgment
 
-LCOM Project for group GRUPO_2LEIC<m><n>_<p>.
+LCOM Project for group GRUPO_2LEIC15_1.
 Group members:
 
-<first name> <family name> (<email address>)
-<first name> <family name> (<email address>)
-<first name> <family name> (<email address>)
-<first name> <family name> (<email address>)
+Pedro Vieira <up202407613@up.pt>
+Pedro Lopes <up202405618@up.pt>
+Pedro Babo <up202405314@up.pt>
+Flavio Magalhaes <up202309694@up.pt>
