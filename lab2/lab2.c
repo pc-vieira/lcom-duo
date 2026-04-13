@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-extern uint32_t timer_counter;
+uint32_t get_timer_counter();
 
 int main(int argc, char *argv[])
 {
@@ -12,11 +12,9 @@ int main(int argc, char *argv[])
   lcf_set_language("EN-US");
 
   // enables to log function invocations that are being "wrapped" by LCF
-  // [comment this out if you don't want/need it]
   lcf_trace_calls("/home/lcom/labs/lab2/trace.txt");
 
   // enables to save the output of printf function calls on a file
-  // [comment this out if you don't want/need it]
   lcf_log_output("/home/lcom/labs/lab2/output.txt");
 
   // handles control over to LCF
@@ -66,6 +64,8 @@ int(timer_test_int)(uint8_t time)
 
   uint32_t irq_set = BIT(bit_no); // Build IRQ bitmask
 
+  uint32_t freq = sys_hz();
+
   while (time > 0)
   {
     if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0)
@@ -84,8 +84,8 @@ int(timer_test_int)(uint8_t time)
 
           timer_int_handler(); // Handle it
 
-          if (timer_counter % 60 == 0)
-          { // 60 ticks = 1 second
+          if (get_timer_counter() % freq == 0)
+          {
             timer_print_elapsed_time();
             time--;
           }
