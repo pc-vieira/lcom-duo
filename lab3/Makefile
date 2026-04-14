@@ -1,18 +1,16 @@
-# name of the program (Minix service)
-PROG=lab3 
+# Nome do programa
+PROG=	lab3
 
-# source code files to be compiled
-SRCS=	lab3.c utils.c kbc.c kbd.c timer.c
+# Ficheiros de código fonte
+SRCS=	lab3.c utils.c kbc.c kbd.c
 
-# additional compilation flags
-# "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set
-# (Added -DLAB3 because the lab guide requires it for the counter)
-CPPFLAGS += -pedantic -DLAB3
-CFLAGS += -Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter
+# Flags de compilação
+CPPFLAGS += -pedantic -D LAB3
+CFLAGS += -I../lab2
 
-# list of library dependencies 
-DPADD += ${LIBLCF} 
-LDADD += -llcf
+# Instruções de Linkagem (Ligar à biblioteca do Lab 2)
+DPADD += ${LIBLCF} ../lab2/libtimer.a
+LDADD += -llcf -L../lab2 -ltimer
 
-# include LCOM's makefile that does all the "heavy lifting"
+# Incluir regras de compilação da LCOM
 .include <minix.lcom.mk>
