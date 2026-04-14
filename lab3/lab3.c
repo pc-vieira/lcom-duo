@@ -7,6 +7,7 @@
 
 #include "kbd.h"
 #include "i8042.h"
+#include <lcom/timer.h>
 
 // External counter from utils.c for sys_inb calls
 extern uint32_t sys_inb_counter; 
@@ -152,8 +153,85 @@ int(kbd_test_poll)() {
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  uint8_t kbd_bit_no;
+  uint8_t timer_bit_no;
+  
+  // Subscribe to both keyboard and timer interrupts
+  if (kbd_subscribe_int(&kbd_bit_no) != 0) return 1;
+  if (timer_subscribe_int(&timer_bit_no) != 0) return 1;
 
-  return 1;
+  uint32_t irq_set_kbd = BIT(kbd_bit_no);
+  uint32_t irq_set_timer = BIT(timer_bit_no);
+
+  int ipc_status, r;
+  message msg;
+
+  uint8_t current_scancode = 0;
+  uint8_t bytes[2];
+  uint8_t size = 0; 
+
+  // Variables to track elapsed time
+  uint32_t timer_ticks = 0;
+  uint8_t seconds_passed = 0;
+
+  // Main loop: runs until ESC breakcode is read OR timeout is reached
+  while (current_scancode != ESC_BREAK && seconds_passed < n) {
+    
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) continue;
+
+    if (is_ipc_notify(ipc_status)) {
+      switch (_ENDPOINT_P(msg.m_source)) {
+        case HARDWARE:
+          
+          // --- Hardware Interrupt: Keyboard ---
+          if (msg.m_notify.interrupts & irq_set_kbd) {
+            
+            kbc_ih(); 
+
+            if (!get_ih_error()) {
+              current_scancode = get_scancode();
+              bytes[size] = current_scancode;
+              size++;
+
+              if (current_scancode == TWO_BYTE_CODE) continue; 
+
+              bool make = !(current_scancode & MAKE_CODE);
+              kbd_print_scancode(make, size, bytes);
+              size = 0; 
+
+              // Reset the idle timer on any keyboard activity
+              timer_ticks = 0;
+              seconds_passed = 0;
+            }
+          }
+
+          // --- Hardware Interrupt: Timer 0 ---
+          if (msg.m_notify.interrupts & irq_set_timer) {
+            
+            // Standard timer interrupt handler
+            timer_int_handler(); 
+            timer_ticks++;
+
+            // Increment seconds counter every sys_hz() ticks (typically 60Hz = 1 second)
+            if (timer_ticks % sys_hz() == 0) {
+              seconds_passed++;
+            }
+          }
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  // Unsubscribe from both hardware interrupts
+  if (kbd_unsubscribe_int() != 0) return 1;
+  if (timer_unsubscribe_int() != 0) return 1;
+
+  // Print number of sys_inb calls (Lab 3 requirement)
+  #ifdef LAB3
+  kbd_print_no_sysinb(sys_inb_counter);
+  #endif
+
+  return 0;
 }
