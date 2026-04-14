@@ -1,16 +1,38 @@
 # Nome do programa
-PROG=	lab3
+PROG=   lab3
 
-# Ficheiros de código fonte
-SRCS=	lab3.c kbc.c kbd.c
+# Ficheiros que compõem o executável final (o main)
+SRCS=   lab3.c
+
+# --- Configuração da Biblioteca ---
+LIB_NAME = libkbc.a
+LIB_SRCS = kbc.c kbd.c utils.c
+LIB_OBJS = ${LIB_SRCS:.c=.o}
+
+# Adicionar ficheiros temporários à limpeza
+CLEANFILES += ${LIB_NAME} ${LIB_OBJS}
 
 # Flags de compilação
 CPPFLAGS += -pedantic -D LAB3
 CFLAGS += -I../lab2
 
-# Instruções de Linkagem (Ligar à biblioteca do Lab 2)
-DPADD += ${LIBLCF} ../lab2/libtimer.a
-LDADD += -llcf -L../lab2 -ltimer
+# 1. Linkar com a Biblioteca do Timer (Lab 2)
+DPADD += ../lab2/libtimer.a
+LDADD += -L../lab2 -ltimer
 
-# Incluir regras de compilação da LCOM
+# 2. Linkar com a nova Biblioteca do KBC (Próprio Lab 3)
+DPADD += ${LIB_NAME}
+LDADD += -L. -lkbc
+
+# 3. Linkar com a LCF
+DPADD += ${LIBLCF}
+LDADD += -llcf
+
+# Alvo principal: construir a biblioteca antes do executável
+all: lib
+
+lib: ${LIB_OBJS}
+	ar rcs ${LIB_NAME} ${LIB_OBJS}
+
+# Incluir regras de compilação de LCOM
 .include <minix.lcom.mk>
