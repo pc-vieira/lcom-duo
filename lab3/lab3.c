@@ -5,6 +5,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "kbd.h"
+#include "i8042.h"
+
+// External counter from utils.c for sys_inb calls
+extern uint32_t sys_inb_counter; 
+
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
   lcf_set_language("EN-US");
@@ -28,10 +34,72 @@ int main(int argc, char *argv[]) {
 }
 
 int(kbd_test_scan)() {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  uint8_t bit_no;
+  
+  // Subscribe keyboard interrupts
+  if (kbd_subscribe_int(&bit_no) != 0) return 1;
 
-  return 1;
+  uint32_t irq_set = BIT(bit_no);
+  int ipc_status, r;
+  message msg;
+
+  uint8_t current_scancode = 0;
+  uint8_t bytes[2]; // Array to store 1-byte or 2-byte scancodes
+  uint8_t size = 0; 
+
+  // Main loop: run until the ESC breakcode is read
+  while (current_scancode != ESC_BREAK) {
+    
+    // Receive message from driver
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) continue;
+
+    // Check if it's a notification
+    if (is_ipc_notify(ipc_status)) {
+      switch (_ENDPOINT_P(msg.m_source)) {
+        case HARDWARE:
+          // Check if it's a hardware interrupt from the keyboard
+          if (msg.m_notify.interrupts & irq_set) {
+            
+            // Invoke keyboard interrupt handler
+            kbc_ih(); 
+
+            // Process scancode if no read errors occurred
+            if (!get_ih_error()) {
+              current_scancode = get_scancode();
+              
+              // Store current byte in the array
+              bytes[size] = current_scancode;
+              size++;
+
+              // Wait for the next interrupt if it's a two-byte scancode
+              if (current_scancode == TWO_BYTE_CODE) continue; 
+
+              // Determine if it's a makecode or breakcode
+              bool make = !(current_scancode & MAKE_CODE);
+
+              // Print the assembled scancode
+              kbd_print_scancode(make, size, bytes);
+              
+              // Reset size for the next scancode
+              size = 0; 
+            }
+          }
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  // Unsubscribe keyboard interrupts
+  if (kbd_unsubscribe_int() != 0) return 1;
+
+  // Print number of sys_inb calls (Lab 3 requirement)
+  #ifdef LAB3
+  kbd_print_no_sysinb(sys_inb_counter);
+  #endif
+
+  return 0;
 }
 
 int(kbd_test_poll)() {
