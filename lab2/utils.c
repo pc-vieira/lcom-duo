@@ -1,6 +1,7 @@
 #include <lcom/lcf.h>
-
 #include <stdint.h>
+
+uint32_t sys_inb_counter = 0;
 
 int(util_get_LSB)(uint16_t val, uint8_t *lsb)
 {
@@ -33,6 +34,8 @@ int(util_sys_inb)(int port, uint8_t *value)
     return 1;
 
   *value = temp_val & 0xFF;
+
+  sys_inb_counter++;
 
   return 0;
 }

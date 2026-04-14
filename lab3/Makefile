@@ -2,7 +2,7 @@
 PROG=	lab3
 
 # Ficheiros de código fonte
-SRCS=	lab3.c utils.c kbc.c kbd.c
+SRCS=	lab3.c kbc.c kbd.c
 
 # Flags de compilação
 CPPFLAGS += -pedantic -D LAB3
