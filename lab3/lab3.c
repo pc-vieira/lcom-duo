@@ -103,10 +103,52 @@ int(kbd_test_scan)() {
 }
 
 int(kbd_test_poll)() {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  uint8_t current_scancode = 0;
+  uint8_t bytes[2];
+  uint8_t size = 0;
 
-  return 1;
+  // 1. Main Polling Loop (No interrupts used here!)
+  while (current_scancode != ESC_BREAK) {
+    
+    // Continuously poll the Output Buffer
+    if (kbc_read_output(KBC_OUT_BUF, &current_scancode) == 0) {
+      
+      bytes[size] = current_scancode;
+      size++;
+
+      // Wait for the next byte if it's a two-byte scancode
+      if (current_scancode == TWO_BYTE_CODE) continue;
+
+      bool make = !(current_scancode & MAKE_CODE);
+      kbd_print_scancode(make, size, bytes);
+      size = 0;
+    }
+    else {
+      // Small delay to prevent the polling loop from consuming 100% CPU
+      tickdelay(micros_to_ticks(DELAY_US));
+    }
+  }
+
+  // 2. Restore KBC Interrupts (Crucial to prevent Minix keyboard freeze)
+  uint8_t cmd_byte;
+
+  // 2.1 Read current Command Byte
+  if (kbc_write_command(KBC_CMD_REG, KBC_READ_CMD) != 0) return 1;
+  if (kbc_read_output(KBC_OUT_BUF, &cmd_byte) != 0) return 1;
+
+  // 2.2 Set the bit to enable Keyboard Interrupts
+  cmd_byte |= KBC_INT_KBD;
+
+  // 2.3 Write the updated Command Byte back to the KBC
+  if (kbc_write_command(KBC_CMD_REG, KBC_WRITE_CMD) != 0) return 1;
+  if (kbc_write_command(KBC_IN_BUF, cmd_byte) != 0) return 1;
+
+  // 3. Print the number of sys_inb calls
+  #ifdef LAB3
+  kbd_print_no_sysinb(sys_inb_counter);
+  #endif
+
+  return 0;
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {

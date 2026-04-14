@@ -39,3 +39,22 @@ int (kbc_read_output)(uint8_t port, uint8_t *output) {
 
   return 1; // Exceeded maximum number of attempts (Timeout)
 }
+
+int (kbc_write_command)(uint8_t port, uint8_t cmd) {
+  uint8_t status;
+  uint8_t attempts = 10;
+
+  while (attempts > 0) {
+    if (kbc_read_status(&status) != 0) return 1;
+
+    // Check if Input Buffer is full. If it's 0, we can write!
+    if ((status & KBC_IBF) == 0) {
+      return sys_outb(port, cmd);
+    }
+
+    tickdelay(micros_to_ticks(DELAY_US));
+    attempts--;
+  }
+
+  return 1; // Timeout
+}

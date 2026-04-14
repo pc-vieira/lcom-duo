@@ -26,4 +26,9 @@
 #define TWO_BYTE_CODE 0xE0 // Primeiro byte de scancodes duplos
 #define MAKE_CODE   BIT(7) // Bit que distingue Make de Break
 
+/* KBC Commands */
+#define KBC_READ_CMD  0x20 // Command to read KBC Command Byte
+#define KBC_WRITE_CMD 0x60 // Command to write KBC Command Byte
+#define KBC_INT_KBD   BIT(0) // Bit to enable Keyboard Interrupts
+
 #endif
