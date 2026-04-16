@@ -5,6 +5,9 @@
 #include "mouse.h"
 #include "i8042.h"
 
+int (timer_subscribe_int)(uint8_t *bit_no);
+int (timer_unsubscribe_int)();
+
 extern uint8_t mouse_byte;
 extern bool mouse_ih_error;
 
@@ -80,6 +83,75 @@ int (mouse_test_packet)(uint32_t cnt) {
     // 3. IMPORTANT: Disable data reporting so the mouse stops sending interrupts
     // This is what prevents the KBC from hanging!
     if (mouse_write_command(MOUSE_DIS_DATA_REPORT) != 0) return 1;
+
+    return 0;
+}
+
+int (mouse_test_async)(uint8_t idle_time) {
+    uint8_t mouse_bit, timer_bit;
+    
+    // 1. Ativar o rato
+    if (mouse_write_command(MOUSE_EN_DATA_REPORT) != 0) return 1;
+
+    // 2. Subscrever ambos
+    if (mouse_subscribe_int(&mouse_bit) != 0) return 1;
+    if (timer_subscribe_int(&timer_bit) != 0) return 1;
+
+    uint32_t mouse_mask = BIT(mouse_bit);
+    uint32_t timer_mask = BIT(timer_bit);
+
+    int ipc_status, r;
+    message msg;
+    
+    // Variáveis de controlo
+    uint8_t packet_bytes[3];
+    uint8_t byte_index = 0;
+    uint32_t timer_counter = 0;
+    uint8_t seconds_elapsed = 0;
+
+    while (seconds_elapsed < idle_time) {
+        if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) continue;
+
+        if (is_ipc_notify(ipc_status)) {
+            switch (_ENDPOINT_P(msg.m_source)) {
+                case HARDWARE:
+                    // INTERRUPÇÃO DO RATO
+                    if (msg.m_notify.interrupts & mouse_mask) {
+                        mouse_ih();
+                        if (mouse_ih_error) continue;
+                        if (byte_index == 0 && !(mouse_byte & MOUSE_SYNC_BIT)) continue;
+
+                        packet_bytes[byte_index++] = mouse_byte;
+
+                        if (byte_index == 3) {
+                            struct packet pp;
+                            mouse_parse_packet(packet_bytes, &pp);
+                            mouse_print_packet(&pp);
+                            byte_index = 0;
+                            
+                            // MOVIMENTO DETETADO: Reset ao tempo!
+                            timer_counter = 0;
+                            seconds_elapsed = 0;
+                        }
+                    }
+
+                    // INTERRUPÇÃO DO TIMER
+                    if (msg.m_notify.interrupts & timer_mask) {
+                        timer_counter++;
+                        if (timer_counter % 60 == 0) { // Passou 1 segundo
+                            seconds_elapsed++;
+                            // Opcional: printf("%d segundos...\n", seconds_elapsed);
+                        }
+                    }
+                    break;
+            }
+        }
+    }
+
+    // 3. Limpeza final (Ordem inversa)
+    timer_unsubscribe_int();
+    mouse_unsubscribe_int();
+    mouse_write_command(MOUSE_DIS_DATA_REPORT);
 
     return 0;
 }
