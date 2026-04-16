@@ -9,12 +9,10 @@
 int (timer_subscribe_int)(uint8_t *bit_no);
 int (timer_unsubscribe_int)();
 
-// Global variables from mouse.c
-extern uint8_t mouse_byte;
-extern bool mouse_ih_error;
-
 // Parse raw bytes into the packet structure
 void mouse_parse_packet(uint8_t packet_bytes[3], struct packet *pp) {
+    if (packet_bytes == NULL || pp == NULL) return; // Null pointer protection
+
     pp->bytes[0] = packet_bytes[0];
     pp->bytes[1] = packet_bytes[1];
     pp->bytes[2] = packet_bytes[2];
@@ -52,9 +50,10 @@ int (mouse_test_packet)(uint32_t cnt) {
                 case HARDWARE:
                     if (msg.m_notify.interrupts & irq_set) {
                         mouse_ih();
-                        if (mouse_ih_error) continue;
-                        // Build packet using abstracted function
-                        if (mouse_process_byte(packet_bytes, &byte_index, mouse_byte)) {
+                        if (mouse_has_error()) continue; // Check error using getter
+                        
+                        // Build packet using abstracted function and getter
+                        if (mouse_process_byte(packet_bytes, &byte_index, mouse_get_byte())) {
                             struct packet pp;
                             mouse_parse_packet(packet_bytes, &pp);
                             mouse_print_packet(&pp);
@@ -88,6 +87,8 @@ int (mouse_test_async)(uint8_t idle_time) {
     uint32_t timer_counter = 0;
     uint8_t seconds_elapsed = 0;
 
+    uint32_t sys_freq = sys_hz(); // Get dynamic system frequency to replace magic numbers
+
     while (seconds_elapsed < idle_time) {
         if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) continue;
         if (is_ipc_notify(ipc_status)) {
@@ -95,9 +96,9 @@ int (mouse_test_async)(uint8_t idle_time) {
                 case HARDWARE:
                     if (msg.m_notify.interrupts & mouse_mask) {
                         mouse_ih();
-                        if (!mouse_ih_error) {
+                        if (!mouse_has_error()) { // Check error using getter
                             // Process byte and check if packet is complete
-                            if (mouse_process_byte(packet_bytes, &byte_index, mouse_byte)) {
+                            if (mouse_process_byte(packet_bytes, &byte_index, mouse_get_byte())) {
                                 struct packet pp;
                                 mouse_parse_packet(packet_bytes, &pp);
                                 mouse_print_packet(&pp);
@@ -109,7 +110,7 @@ int (mouse_test_async)(uint8_t idle_time) {
                     if (msg.m_notify.interrupts & timer_mask) {
                         timer_int_handler(); // Call framework handler
                         timer_counter++;
-                        if (timer_counter % 60 == 0) seconds_elapsed++;
+                        if (timer_counter % sys_freq == 0) seconds_elapsed++; // Use dynamic frequency
                     }
                     break;
             }

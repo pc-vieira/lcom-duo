@@ -1,7 +1,7 @@
 #include <lcom/lcf.h>
 #include "kbd.h"
 #include "i8042.h"
-#include "kbc.h" // Required to use kbc_read_status
+#include "kbc.h" 
 
 // Static variables to enforce encapsulation
 static int kbd_hook_id = KBD_IRQ;
@@ -18,55 +18,52 @@ bool get_ih_error() {
   return ih_error; 
 }
 
+// Subscribe keyboard interrupts with exclusive policy
 int (kbd_subscribe_int)(uint8_t *bit_no) {
-  if (bit_no == NULL) return 1;
+  if (bit_no == NULL) return 1; // Null pointer protection
   
-  // Pass the hook_id via bit_no
   *bit_no = kbd_hook_id;
   
-  // Subscribe to keyboard interrupts with exclusive policy
-  // IRQ_EXCLUSIVE prevents Minix's default handler from stealing our scancodes
-  if (sys_irqsetpolicy(KBD_IRQ, IRQ_REENABLE | IRQ_EXCLUSIVE, &kbd_hook_id) != 0) {
-    return 1;
-  }
+  // IRQ_EXCLUSIVE prevents Minix's default handler from stealing scancodes
+  if (sys_irqsetpolicy(KBD_IRQ, IRQ_REENABLE | IRQ_EXCLUSIVE, &kbd_hook_id) != 0) return 1;
   
   return 0;
 }
 
+// Unsubscribe keyboard interrupts and reset hook ID
 int (kbd_unsubscribe_int)() {
-  // Unsubscribe from keyboard interrupts
-  if (sys_irqrmpolicy(&kbd_hook_id) != 0) {
-    return 1;
-  }
+  if (sys_irqrmpolicy(&kbd_hook_id) != 0) return 1;
+  
+  kbd_hook_id = KBD_IRQ; // CRUCIAL: Reset ID to allow resubscription
   
   return 0;
 }
 
+// Keyboard Interrupt Handler to read scancodes
 void (kbc_ih)() {
   uint8_t status;
-  
-  // Reset the error flag for the current interrupt cycle
-  ih_error = false; 
+  ih_error = false; // Reset error flag for current cycle
 
-  // 1. Read the KBC Status Register
+  // Read the KBC Status Register
   if (kbc_read_status(&status) != 0) {
     ih_error = true;
     return;
   }
 
-  // 2. Check if the Output Buffer is full (data available for reading)
+  // Check if the Output Buffer has data available
   if (status & KBC_OBF) {
-    
-    // 3. Read the scancode from the Output Buffer
+    // Read the scancode from the Output Buffer
     if (util_sys_inb(KBC_OUT_BUF, &scancode) != 0) {
       ih_error = true;
       return;
     }
 
-    // 4. Check for communication errors (Parity or Timeout)
+    // Check for parity or timeout communication errors
     if ((status & (KBC_PAR_ERR | KBC_TO_ERR)) != 0) {
-      ih_error = true; // Read data is invalid
+      ih_error = true; 
     }
+  } 
+  else {
+    ih_error = true; // Mark error if interrupted but buffer is empty
   }
 }
-

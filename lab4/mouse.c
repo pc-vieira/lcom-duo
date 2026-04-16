@@ -1,21 +1,30 @@
 #include "mouse.h"
 #include "i8042.h"
-#include "../lab3/kbc.h"
+#include "../lab3/kbc.h" 
 
-int mouse_hook_id = 2; 
-uint8_t mouse_byte;    
-bool mouse_ih_error = false;
+// Variables are now static to avoid extern usage
+static int mouse_hook_id = 2; 
+static uint8_t mouse_byte;    
+static bool mouse_ih_error = false;
+
+// Getter for the last read mouse byte
+uint8_t (mouse_get_byte)() { return mouse_byte; }
+
+// Getter for the interrupt handler error flag
+bool (mouse_has_error)() { return mouse_ih_error; }
 
 // Subscribe mouse interrupts with exclusive access
 int (mouse_subscribe_int)(uint8_t *bit_no) {
-    if (bit_no == NULL) return 1;
+    if (bit_no == NULL) return 1; // Null pointer protection
     *bit_no = (uint8_t) mouse_hook_id;
     return sys_irqsetpolicy(MOUSE_IRQ, IRQ_REENABLE | IRQ_EXCLUSIVE, &mouse_hook_id);
 }
 
-// Unsubscribe mouse interrupts
+// Unsubscribe mouse interrupts and reset hook ID to allow resubscription
 int (mouse_unsubscribe_int)() {
-    return sys_irqrmpolicy(&mouse_hook_id);
+    if (sys_irqrmpolicy(&mouse_hook_id) != 0) return 1;
+    mouse_hook_id = 2; // Crucial fix for resubscribe bug
+    return 0;
 }
 
 // Mouse Interrupt Handler to read a byte from the KBC
@@ -38,6 +47,8 @@ void (mouse_ih)() {
 
 // Process mouse bytes and return true when a 3-byte packet is complete
 bool (mouse_process_byte)(uint8_t *bytes, uint8_t *index, uint8_t byte) {
+    if (bytes == NULL || index == NULL) return false; // Null pointer protection
+
     // Check synchronization: bit 3 of byte 0 must be 1
     if (*index == 0 && !(byte & MOUSE_SYNC_BIT)) return false;
 

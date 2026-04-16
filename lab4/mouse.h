@@ -12,8 +12,7 @@ int (mouse_unsubscribe_int)();
 void (mouse_ih)();
 bool (mouse_process_byte)(uint8_t *bytes, uint8_t *index, uint8_t byte);
 
-// Global variables shared across files
-extern uint8_t mouse_byte;
-extern bool mouse_ih_error;
+uint8_t (mouse_get_byte)();
+bool (mouse_has_error)();
 
 #endif
