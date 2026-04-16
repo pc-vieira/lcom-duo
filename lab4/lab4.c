@@ -5,7 +5,6 @@
 #include "mouse.h"
 #include "i8042.h"
 
-// External variables from mouse.c
 extern uint8_t mouse_byte;
 extern bool mouse_ih_error;
 
@@ -14,7 +13,6 @@ void mouse_parse_packet(uint8_t packet_bytes[3], struct packet *pp) {
     pp->bytes[1] = packet_bytes[1];
     pp->bytes[2] = packet_bytes[2];
 
-    // Button states and overflows
     pp->lb = packet_bytes[0] & BIT(0);
     pp->rb = packet_bytes[0] & BIT(1);
     pp->mb = packet_bytes[0] & BIT(2);
@@ -31,8 +29,8 @@ void mouse_parse_packet(uint8_t packet_bytes[3], struct packet *pp) {
 int (mouse_test_packet)(uint32_t cnt) {
     uint8_t bit_no;
     
-    // Enable data reporting (temporary LCF call for Part 3)
-    if (mouse_enable_data_reporting() != 0) return 1;
+    // 1. Enable data reporting using YOUR function
+    if (mouse_write_command(MOUSE_EN_DATA_REPORT) != 0) return 1;
 
     if (mouse_subscribe_int(&bit_no) != 0) return 1;
 
@@ -55,7 +53,6 @@ int (mouse_test_packet)(uint32_t cnt) {
 
                         if (mouse_ih_error) continue;
 
-                        // Synchronization: Byte 0 must have Bit 3 set to 1
                         if (byte_index == 0 && !(mouse_byte & MOUSE_SYNC_BIT)) {
                             continue;
                         }
@@ -63,7 +60,6 @@ int (mouse_test_packet)(uint32_t cnt) {
                         packet_bytes[byte_index] = mouse_byte;
                         byte_index++;
 
-                        // Packet complete
                         if (byte_index == 3) {
                             struct packet pp;
                             mouse_parse_packet(packet_bytes, &pp);
@@ -78,8 +74,13 @@ int (mouse_test_packet)(uint32_t cnt) {
         }
     }
 
+    // 2. Unsubscribe first
     if (mouse_unsubscribe_int() != 0) return 1;
-    
+
+    // 3. IMPORTANT: Disable data reporting so the mouse stops sending interrupts
+    // This is what prevents the KBC from hanging!
+    if (mouse_write_command(MOUSE_DIS_DATA_REPORT) != 0) return 1;
+
     return 0;
 }
 
