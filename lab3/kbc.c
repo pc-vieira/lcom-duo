@@ -58,3 +58,4 @@ int (kbc_write_command)(uint8_t port, uint8_t cmd) {
 
   return 1; // Timeout
 }
+

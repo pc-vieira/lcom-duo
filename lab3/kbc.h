@@ -9,3 +9,4 @@ int (kbc_read_output)(uint8_t port, uint8_t *output);
 int (kbc_write_command)(uint8_t port, uint8_t cmd);
 
 #endif
+

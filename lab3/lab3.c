@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "kbc.h"
 #include "kbd.h"
 #include "i8042.h"
 #include <lcom/timer.h>
@@ -235,3 +236,4 @@ int(kbd_test_timed_scan)(uint8_t n) {
 
   return 0;
 }
+
