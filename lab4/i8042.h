@@ -36,24 +36,24 @@
 // RATO PS/2 (Lab 4)
 // ==========================================
 
-#define MOUSE_IRQ 12 // O Rato usa a linha de interrupção 12
+#define MOUSE_IRQ 12 // Mouse IRQ line
 
-// Sincronização do Rato
-#define MOUSE_SYNC_BIT BIT(3) // O bit 3 do PRIMEIRO byte de um pacote está sempre a 1
+// Mouse synchronization
+#define MOUSE_SYNC_BIT BIT(3) // Bit 3 of the first byte must be 1
 
-// Comandos do Rato (Enviados diretamente para o rato)
-#define MOUSE_EN_DATA_REPORT   0xF4 // Enable Data Reporting
-#define MOUSE_DIS_DATA_REPORT  0xF5 // Disable Data Reporting
-#define MOUSE_STREAM_MODE      0xEA // Set Stream Mode
-#define MOUSE_READ_DATA        0xEB // Read Data
+// Mouse commands sent to the device
+#define MOUSE_EN_DATA_REPORT   0xF4 // Enable mouse data reporting
+#define MOUSE_DIS_DATA_REPORT  0xF5 // Disable mouse data reporting
+#define MOUSE_STREAM_MODE      0xEA // Set mouse to stream mode
+#define MOUSE_READ_DATA        0xEB // Request data from mouse
 
-// Comandos do KBC para o Rato
-#define KBC_WRITE_TO_MOUSE     0xD4 // Comando para o KBC saber que o próximo byte é para o Rato
+// KBC commands for mouse management
+#define KBC_WRITE_TO_MOUSE     0xD4 // Tell KBC to forward next byte to mouse
 
-// Respostas do Rato aos Comandos
-#define MOUSE_ACK              0xFA // Acknowledged
-#define MOUSE_NACK             0xFE // Not Acknowledged
-#define MOUSE_ERROR            0xFC // Second consecutive invalid input
+// Mouse responses to commands
+#define MOUSE_ACK              0xFA // Command acknowledged
+#define MOUSE_NACK             0xFE // Resend command
+#define MOUSE_ERROR            0xFC // Consecutive invalid input error
 
 #endif
 

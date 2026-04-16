@@ -2,78 +2,69 @@
 #include "i8042.h"
 #include "../lab3/kbc.h"
 
-int mouse_hook_id = 2; // ID único para o rato (Timer=0, KBD=1)
-uint8_t mouse_byte;    // Variável global para guardar o byte lido
+int mouse_hook_id = 2; 
+uint8_t mouse_byte;    
 bool mouse_ih_error = false;
 
+// Subscribe mouse interrupts with exclusive access
 int (mouse_subscribe_int)(uint8_t *bit_no) {
     if (bit_no == NULL) return 1;
-    *bit_no = mouse_hook_id;
-
-    // Nota: IRQ_EXCLUSIVE é importante para o rato não ser controlado pelo Minix ao mesmo tempo
-    if (sys_irqsetpolicy(MOUSE_IRQ, IRQ_REENABLE | IRQ_EXCLUSIVE, &mouse_hook_id) != 0)
-        return 1;
-
-    return 0;
+    *bit_no = (uint8_t) mouse_hook_id;
+    return sys_irqsetpolicy(MOUSE_IRQ, IRQ_REENABLE | IRQ_EXCLUSIVE, &mouse_hook_id);
 }
 
+// Unsubscribe mouse interrupts
 int (mouse_unsubscribe_int)() {
-    if (sys_irqrmpolicy(&mouse_hook_id) != 0)
-        return 1;
-    return 0;
+    return sys_irqrmpolicy(&mouse_hook_id);
 }
 
+// Mouse Interrupt Handler to read a byte from the KBC
 void (mouse_ih)() {
     uint8_t status;
     mouse_ih_error = false;
 
-    // 1. Ler o Status Register (0x64)
     if (util_sys_inb(KBC_ST_REG, &status) != 0) {
         mouse_ih_error = true;
         return;
     }
 
-    // 2. Verificar se o Output Buffer está cheio (OBF)
-    if (status & KBC_OBF) {
-        // 3. Verificar se os dados são do Rato (AUX)
-        if (status & KBC_AUX) {
-            // 4. Ler o byte (0x60)
-            if (util_sys_inb(KBC_OUT_BUF, &mouse_byte) != 0) {
-                mouse_ih_error = true;
-                return;
-            }
-            // 5. Verificar erros de paridade ou timeout
-            if ((status & KBC_PAR_ERR) || (status & KBC_TO_ERR)) {
-                mouse_ih_error = true;
-            }
-        } else {
-            mouse_ih_error = true; // Dados não são do rato
-        }
-    } else {
-        mouse_ih_error = true; // Buffer vazio
-    }
+    // Check if buffer is full and data is from the mouse
+    if ((status & KBC_OBF) && (status & KBC_AUX)) {
+        if (util_sys_inb(KBC_OUT_BUF, &mouse_byte) != 0) mouse_ih_error = true;
+        if (status & (KBC_PAR_ERR | KBC_TO_ERR)) mouse_ih_error = true;
+    } 
+    else mouse_ih_error = true;
 }
 
+// Process mouse bytes and return true when a 3-byte packet is complete
+bool (mouse_process_byte)(uint8_t *bytes, uint8_t *index, uint8_t byte) {
+    // Check synchronization: bit 3 of byte 0 must be 1
+    if (*index == 0 && !(byte & MOUSE_SYNC_BIT)) return false;
 
+    bytes[(*index)++] = byte;
+
+    if (*index == 3) {
+        *index = 0; // Reset index for next packet
+        return true;
+    }
+    return false;
+}
+
+// Send a command to the mouse and wait for ACK
 int (mouse_write_command)(uint8_t cmd) {
     uint8_t ack;
-    int attempts = 10; // Segurança para não entrar em loop infinito
+    int attempts = 10; 
 
-    while (attempts > 0) {
-        // 1. Mandar o comando 0xD4 para o KBC (Porto 0x64)
+    while (attempts--) {
+        // Tell KBC to forward command to the mouse
         if (kbc_write_command(KBC_CMD_REG, KBC_WRITE_TO_MOUSE) != 0) return 1;
-
-        // 2. Mandar o comando do rato para o Input Buffer (Porto 0x60)
+        // Write the command byte
         if (kbc_write_command(KBC_IN_BUF, cmd) != 0) return 1;
-
-        // 3. Ler o ACK do rato
+        // Read acknowledgement
         if (util_sys_inb(KBC_OUT_BUF, &ack) != 0) return 1;
 
-        if (ack == MOUSE_ACK) return 0;   
-        if (ack == MOUSE_ERROR) return 1; 
-        
-        attempts--;
+        if (ack == MOUSE_ACK) return 0;
         tickdelay(micros_to_ticks(DELAY_US)); 
     }
-    return 1; // Falhou após 10 tentativas
+    return 1; 
 }
