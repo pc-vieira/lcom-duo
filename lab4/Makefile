@@ -1,18 +1,24 @@
 # Nome do programa
 PROG = lab4 
 
-# Dizer ao compilador onde ir buscar o código dos labs anteriores
-.PATH: ${.CURDIR}/../lab2
-.PATH: ${.CURDIR}/../lab3
+# O lab4.c é o único ficheiro fonte para o programa principal
+SRCS = lab4.c 
 
-# Todos os ficheiros C que vamos precisar
-SRCS = lab4.c mouse.c kbc.c timer.c utils.c
-
-# Flags
 CFLAGS += -pedantic
 
-# Apenas a LCF, limpo e direto
-DPADD += ${LIBLCF}
-LDADD += -llcf
+# Define library properties
+LIB_NAME = libmouse.a
+LIB_SRCS = mouse.c
+LIB_OBJS = ${LIB_SRCS:.c=.o}
+CLEANFILES += ${LIB_NAME} ${LIB_OBJS}
+
+# Dependências: libmouse.a (local), libkbd.a (do lab3) e libtimer.a (do lab2)
+DPADD += ${LIBLCF} ${LIB_NAME}
+LDADD += -llcf -L. -lmouse -L../lab3 -lkbd -L../lab2 -ltimer
+
+all: lib
+
+lib: ${LIB_OBJS}
+	ar rcs ${LIB_NAME} ${LIB_OBJS}
 
 .include <minix.lcom.mk>
