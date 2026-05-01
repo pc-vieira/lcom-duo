@@ -2,6 +2,46 @@
 #include "vbe.h"
 #include <machine/int86.h>
 
+static uint8_t *video_mem; /* frame-buffer VM address */
+static unsigned bytes_per_pixel; /* Number of VRAM bytes per pixel */
+static unsigned h_res; /* Horizontal resolution in pixels */
+static unsigned v_res; /* Vertical resolution in pixels */
+
+int (map_vram)(uint16_t mode) {
+    vbe_mode_info_t vmi;
+
+    // 1. Get VBE Mode Information
+    if (vbe_get_mode_info(mode, &vmi) != 0) {
+        printf("map_vram: vbe_get_mode_info failed\n");
+        return 1;
+    }
+
+    // 2. Set static variables based on mode info
+    h_res = vmi.XResolution;
+    v_res = vmi.YResolution;
+    bytes_per_pixel = (vmi.BitsPerPixel + 7) / 8; // Round up to nearest byte
+
+    // 3. Grant memory mapping permissions
+    struct minix_mem_range mr;
+    unsigned int vram_base = vmi.PhysBasePtr;
+    unsigned int vram_size = h_res * v_res * bytes_per_pixel;
+
+    mr.mr_base = (phys_bytes) vram_base;
+    mr.mr_limit = mr.mr_base + vram_size;
+
+    int r;
+    if (OK != (r = sys_privctl(SELF, SYS_PRIV_ADD_MEM, &mr)))
+       panic("sys_privctl (ADD_MEM) failed: %d\n", r);
+
+    // 4. Map the memory
+    video_mem = vm_map_phys(SELF, (void *)mr.mr_base, vram_size);
+
+    if (video_mem == MAP_FAILED)
+       panic("couldn't map video memory");
+
+    return 0;
+}
+
 int (set_vbe_mode)(uint16_t mode) {
     reg86_t r86;
     
