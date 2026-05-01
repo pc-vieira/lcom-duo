@@ -9,8 +9,8 @@
 #include "i8042.h"
 #include <lcom/timer.h>
 
-// Getter prototype from utils.c to avoid extern variables
-uint32_t get_sys_inb_counter();
+#include "../lab2/utils.h"
+#include "../lab2/timer.h"
 
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -134,7 +134,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
   uint8_t bytes[2];
   uint8_t size = 0; 
 
-  uint32_t timer_ticks = 0;
+  uint32_t initial_timer_counter = get_timer_counter();
   uint8_t seconds_passed = 0;
   uint32_t sys_freq = sys_hz(); // Get dynamic system frequency
 
@@ -162,8 +162,8 @@ int(kbd_test_timed_scan)(uint8_t n) {
               kbd_print_scancode(make, size, bytes);
               size = 0; 
 
-              // Reset timer counters on keyboard activity
-              timer_ticks = 0;
+              // Reset timer tracking on keyboard activity
+              initial_timer_counter = get_timer_counter();
               seconds_passed = 0;
             }
           }
@@ -171,11 +171,11 @@ int(kbd_test_timed_scan)(uint8_t n) {
           // Handle timer interrupts
           if (msg.m_notify.interrupts & irq_set_timer) {
             timer_int_handler(); 
-            timer_ticks++;
 
-            // Increment seconds counter based on system frequency
-            if (timer_ticks % sys_freq == 0) {
+            // Increment seconds counter using the timer library's counter
+            if ((get_timer_counter() - initial_timer_counter) >= sys_freq) {
               seconds_passed++;
+              initial_timer_counter += sys_freq;
             }
           }
           break;

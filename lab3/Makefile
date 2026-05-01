@@ -1,15 +1,25 @@
 # Nome do programa
 PROG = lab3 
 
-# Vamos buscar os ficheiros diretamente em vez de usar as bibliotecas .a
-# Isto OBRIGA o compilador a usar o teu código e esmaga as funções da LCF
-SRCS = lab3.c kbc.c kbd.c ../lab2/timer.c ../lab2/utils.c
+# O lab3.c é o único ficheiro fonte para o programa principal
+SRCS = lab3.c 
 
 CFLAGS += -pedantic
 CPPFLAGS += -D LAB3
 
-# Apenas a LCF aqui, limpo e simples
-DPADD += ${LIBLCF}
-LDADD += -llcf
+# Define library properties
+LIB_NAME = libkbd.a
+LIB_SRCS = kbd.c kbc.c
+LIB_OBJS = ${LIB_SRCS:.c=.o}
+CLEANFILES += ${LIB_NAME} ${LIB_OBJS}
+
+# Dependências: libkbd.a (local) e libtimer.a (do lab2)
+DPADD += ${LIBLCF} ${LIB_NAME}
+LDADD += -llcf -L. -lkbd -L../lab2 -ltimer
+
+all: lib
+
+lib: ${LIB_OBJS}
+	ar rcs ${LIB_NAME} ${LIB_OBJS}
 
 .include <minix.lcom.mk>

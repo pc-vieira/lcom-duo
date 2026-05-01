@@ -1,5 +1,5 @@
 #include "mouse.h"
-#include "i8042.h"
+#include "../lab3/i8042.h"
 #include "../lab3/kbc.h" 
 
 // Variables are now static to avoid extern usage
@@ -79,3 +79,24 @@ int (mouse_write_command)(uint8_t cmd) {
     }
     return 1; 
 }
+
+// Parse raw bytes into the packet structure
+void (mouse_parse_packet)(uint8_t packet_bytes[3], struct packet *pp) {
+    if (packet_bytes == NULL || pp == NULL) return; // Null pointer protection
+
+    pp->bytes[0] = packet_bytes[0];
+    pp->bytes[1] = packet_bytes[1];
+    pp->bytes[2] = packet_bytes[2];
+
+    pp->lb = packet_bytes[0] & BIT(0);
+    pp->rb = packet_bytes[0] & BIT(1);
+    pp->mb = packet_bytes[0] & BIT(2);
+    pp->x_ov = packet_bytes[0] & BIT(6);
+    pp->y_ov = packet_bytes[0] & BIT(7);
+
+    // X delta with sign extension
+    pp->delta_x = (packet_bytes[0] & BIT(4)) ? (0xFF00 | packet_bytes[1]) : packet_bytes[1];
+    // Y delta with sign extension
+    pp->delta_y = (packet_bytes[0] & BIT(5)) ? (0xFF00 | packet_bytes[2]) : packet_bytes[2];
+}
+

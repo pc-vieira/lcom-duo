@@ -31,5 +31,29 @@
 #define KBC_WRITE_CMD 0x60 // Command to write KBC Command Byte
 #define KBC_INT_KBD   BIT(0) // Bit to enable Keyboard Interrupts
 
+
+// ==========================================
+// RATO PS/2 (Lab 4)
+// ==========================================
+
+#define MOUSE_IRQ 12 // Mouse IRQ line
+
+// Mouse synchronization
+#define MOUSE_SYNC_BIT BIT(3) // Bit 3 of the first byte must be 1
+
+// Mouse commands sent to the device
+#define MOUSE_EN_DATA_REPORT   0xF4 // Enable mouse data reporting
+#define MOUSE_DIS_DATA_REPORT  0xF5 // Disable mouse data reporting
+#define MOUSE_STREAM_MODE      0xEA // Set mouse to stream mode
+#define MOUSE_READ_DATA        0xEB // Request data from mouse
+
+// KBC commands for mouse management
+#define KBC_WRITE_TO_MOUSE     0xD4 // Tell KBC to forward next byte to mouse
+
+// Mouse responses to commands
+#define MOUSE_ACK              0xFA // Command acknowledged
+#define MOUSE_NACK             0xFE // Resend command
+#define MOUSE_ERROR            0xFC // Consecutive invalid input error
+
 #endif
 
