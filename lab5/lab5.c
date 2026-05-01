@@ -82,8 +82,39 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y,
 }
 
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
-    /* To be completed */
-    printf("%s(%8p, %u, %u): under construction\n", __func__, xpm, x, y);
+    // 1. Map VRAM (hardcoded mode 0x105)
+    if (map_vram(0x105) != 0) return 1;
 
-    return 1;
+    // 2. Change Video Mode
+    if (set_vbe_mode(0x105) != 0) return 1;
+
+    // 3. Draw the XPM texture
+    if (vg_draw_xpm(xpm, x, y) != 0) return 1;
+
+    // 4. Keyboard Interrupt Loop (wait for ESC)
+    uint8_t bit_no;
+    if (kbd_subscribe_int(&bit_no) != 0) return 1;
+    
+    uint32_t irq_set = BIT(bit_no);
+    int ipc_status, r;
+    message msg;
+
+    while (get_scancode() != ESC_BREAK) {
+        if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) continue;
+        if (is_ipc_notify(ipc_status)) {
+            switch (_ENDPOINT_P(msg.m_source)) {
+                case HARDWARE:
+                    if (msg.m_notify.interrupts & irq_set) {
+                        kbc_ih();
+                    }
+                    break;
+            }
+        }
+    }
+
+    // 5. Clean up
+    if (kbd_unsubscribe_int() != 0) return 1;
+    if (vg_exit() != 0) return 1;
+
+    return 0;
 }
