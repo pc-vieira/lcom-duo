@@ -16,7 +16,7 @@ CLEANFILES += ${LIB_NAME} ${LIB_OBJS}
 
 # Dependências
 DPADD += ${LIBLCF} ${LIB_NAME}
-LDADD += -llcf -L. -lvideo
+LDADD += -llcf -L. -lvideo -L../lab3 -lkbd -L../lab2 -ltimer
 
 all: lib
 
