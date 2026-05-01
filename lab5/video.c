@@ -69,3 +69,17 @@ int (set_vbe_mode)(uint16_t mode) {
 
     return 0;
 }
+
+int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
+    // 1. Verify screen boundaries to avoid Segmentation Faults
+    if (x >= h_res || y >= v_res) return 1;
+
+    // 2. Calculate pixel offset in VRAM
+    unsigned int offset = (y * h_res + x) * bytes_per_pixel;
+
+    // 3. Write color bytes to memory (compatible with 1, 2, 3 or 4 bytes per pixel)
+    // memcpy is safe here because x86 is Little-Endian
+    memcpy(&video_mem[offset], &color, bytes_per_pixel);
+
+    return 0;
+}

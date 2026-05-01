@@ -4,20 +4,11 @@
 #include <lcom/lcf.h>
 #include <stdint.h>
 
-/**
- * @brief Sets the VBE video mode
- * 
- * @param mode VBE mode to set
- * @return Return 0 upon success and non-zero otherwise
- */
+
 int (set_vbe_mode)(uint16_t mode);
 
-/**
- * @brief Maps VRAM to the process's virtual memory
- * 
- * @param mode VBE mode to get information from
- * @return Return 0 upon success and non-zero otherwise
- */
 int (map_vram)(uint16_t mode);
+
+int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color);
 
 #endif // _LCOM_VIDEO_H_
