@@ -7,6 +7,7 @@
 #include "lab3/kbc.h"
 #include "lab3/kbd.h"
 #include "lab4/mouse.h"
+#include "lab4/i8042.h"
 #include "lab5/video.h"
 #include "lab5/vbe.h"
 
@@ -30,7 +31,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
   uint8_t mouse_bit_no = 12;
 
   // Initialize mouse with data reporting
-  if (mouse_enable_data_reporting() != 0) {
+  if (mouse_write_command(MOUSE_EN_DATA_REPORT) != 0) {
     printf("Failed to enable mouse data reporting\n");
     return 1;
   }
@@ -95,7 +96,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
   if (mouse_unsubscribe_int() != 0) return 1;
 
   // Disable mouse data reporting
-  if (mouse_disable_data_reporting() != 0) {
+  if (mouse_write_command(MOUSE_DIS_DATA_REPORT) != 0) {
     printf("Failed to disable mouse data reporting\n");
     return 1;
   }
