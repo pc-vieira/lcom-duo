@@ -1,8 +1,11 @@
 # name of the program (Minix service)
 PROG=proj
 
+# Add directories to search for source files
+.PATH.c: src
+
 # source code files to be compiled
-SRCS = src/main.c
+SRCS = main.c
 
 # additional compilation flags
 CPPFLAGS += -pedantic -I../ -D __LCOM_OPTIMIZED__
