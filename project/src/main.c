@@ -11,8 +11,6 @@
 #include "lab5/video.h"
 #include "lab5/vbe.h"
 
-extern uint8_t scancode;
-
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
   lcf_trace_calls("/home/lcom/labs/project/trace.txt");
@@ -67,7 +65,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
           if (msg.m_notify.interrupts & kbd_irq_set) {
             kbc_ih(); 
-            if (scancode == 0x81) { // ESC break code
+            if (get_scancode() == 0x81) { // ESC break code
               running = false;
             }
           }

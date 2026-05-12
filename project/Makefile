@@ -17,7 +17,7 @@ DPADD += ${LIBLCF} ${LIBTIMER} ${LIBKBD} ${LIBMOUSE} ${LIBVIDEO}
 LDFLAGS += -L../lab2 -L../lab3 -L../lab4 -L../lab5
 
 # the corresponding libraries to link
-LDADD += -llcf -ltimer -lkbd -lmouse -lvideo
+LDADD += -llcf -lvideo -lmouse -lkbd -ltimer
 
 # include LCOM's makefile that does all the "heavy lifting"
 .include <minix.lcom.mk>
