@@ -1,0 +1,104 @@
+#include <lcom/lcf.h>
+#include <lcom/timer.h>
+#include <stdint.h>
+#include <stdio.h>
+
+#include "lab2/timer.h"
+#include "lab3/kbc.h"
+#include "lab3/kbd.h"
+#include "lab4/mouse.h"
+#include "lab5/video.h"
+#include "lab5/vbe.h"
+
+extern uint8_t scancode;
+
+int main(int argc, char *argv[]) {
+  lcf_set_language("EN-US");
+  lcf_trace_calls("/home/lcom/labs/project/trace.txt");
+  lcf_log_output("/home/lcom/labs/project/output.txt");
+
+  if (lcf_start(argc, argv))
+    return 1;
+
+  lcf_cleanup();
+  return 0;
+}
+
+int(proj_main_loop)(int argc, char *argv[]) {
+  uint8_t timer_bit_no = 0;
+  uint8_t kbd_bit_no = 1;
+  uint8_t mouse_bit_no = 12;
+
+  // Initialize mouse with data reporting
+  if (mouse_enable_data_reporting() != 0) {
+    printf("Failed to enable mouse data reporting\n");
+    return 1;
+  }
+
+  // Subscribe devices
+  if (timer_subscribe_int(&timer_bit_no) != 0) return 1;
+  if (kbd_subscribe_int(&kbd_bit_no) != 0) return 1;
+  if (mouse_subscribe_int(&mouse_bit_no) != 0) return 1;
+
+  uint32_t timer_irq_set = BIT(timer_bit_no);
+  uint32_t kbd_irq_set = BIT(kbd_bit_no);
+  uint32_t mouse_irq_set = BIT(mouse_bit_no);
+
+  int ipc_status;
+  message msg;
+  bool running = true;
+
+  uint8_t mouse_bytes[3];
+  uint8_t mouse_idx = 0;
+
+  while (running) {
+    if (driver_receive(ANY, &msg, &ipc_status) != 0) {
+      printf("driver_receive failed with: %d", ipc_status);
+      continue;
+    }
+
+    if (is_ipc_notify(ipc_status)) { 
+      switch (_ENDPOINT_P(msg.m_source)) {
+        case HARDWARE: 
+          if (msg.m_notify.interrupts & timer_irq_set) {
+            timer_int_handler();
+          }
+
+          if (msg.m_notify.interrupts & kbd_irq_set) {
+            kbc_ih(); 
+            if (scancode == 0x81) { // ESC break code
+              running = false;
+            }
+          }
+
+          if (msg.m_notify.interrupts & mouse_irq_set) {
+            mouse_ih();
+            if (!mouse_has_error()) {
+                uint8_t byte = mouse_get_byte();
+                if (mouse_process_byte(mouse_bytes, &mouse_idx, byte)) {
+                    struct packet pp;
+                    mouse_parse_packet(mouse_bytes, &pp);
+                    // mouse logic can go here
+                }
+            }
+          }
+          break;
+        default:
+          break; 
+      }
+    }
+  }
+
+  // Unsubscribe devices
+  if (timer_unsubscribe_int() != 0) return 1;
+  if (kbd_unsubscribe_int() != 0) return 1;
+  if (mouse_unsubscribe_int() != 0) return 1;
+
+  // Disable mouse data reporting
+  if (mouse_disable_data_reporting() != 0) {
+    printf("Failed to disable mouse data reporting\n");
+    return 1;
+  }
+
+  return 0;
+}
