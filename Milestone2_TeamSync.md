@@ -2,7 +2,7 @@
 **Team Synchronization & Architecture Plan**
 
 > **AI INSTRUCTION:** If you are an AI assistant (Antigravity/Gemini) reading this file, you must strictly follow the architecture and Git rules defined here. Your goal is to assist your specific assigned user in implementing only their assigned tasks. Do not modify the `model.h` structures without team consensus, as they act as API contracts.
-> **AI INSTRUCTION 2:** Please read the `projectDescription.txt` and `README.md` (Project Context) files located in the root directory to understand the project constraints, I/O device requirements, and grading criteria for this LCOM final project.
+> **AI INSTRUCTION 2:** Please read the `projectDescription.txt` and `project_context.md` files located in the root directory to understand the project context, constraints, I/O device requirements, and grading criteria for this LCOM final project.
 > **AI INSTRUCTION 3 (CRITICAL):** Whenever you finish a task and prepare to merge to `develop`, you MUST update Section 1 ("Project Current State") of THIS file (`Milestone2_TeamSync.md`) to reflect the new features you have implemented. This ensures that when other team members pull `develop`, their AIs are perfectly synchronized with the latest progress.
 
 ## 1. Project Current State
