@@ -2,10 +2,10 @@
 PROG=proj
 
 # Add directories to search for source files
-.PATH.c: src
+.PATH.c: src src/game
 
 # source code files to be compiled
-SRCS = main.c
+SRCS = main.c video_gr.c
 
 # additional compilation flags
 CPPFLAGS += -pedantic -I../ -D __LCOM_OPTIMIZED__

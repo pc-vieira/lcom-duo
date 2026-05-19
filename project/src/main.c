@@ -10,6 +10,8 @@
 #include "lab4/mouse.h"
 #include "lab5/vbe.h"
 #include "lab5/video.h"
+#include "game/model.h"
+#include "game/video_gr.h"
 
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -59,6 +61,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
   uint8_t mouse_bytes[3];
   uint8_t mouse_idx = 0;
 
+  // Dummy players for Issue 5 Rendering Test
+  Player p1 = { .x = 200, .y = 300, .vx = 0, .vy = 0, .radius = 30, .color = 0x0000FF }; // Blue
+  Player p2 = { .x = 600, .y = 300, .vx = 0, .vy = 0, .radius = 30, .color = 0xFF0000 }; // Red
+
   while (running) {
     if (driver_receive(ANY, &msg, &ipc_status) != 0) {
       printf("driver_receive failed with: %d", ipc_status);
@@ -72,7 +78,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
           timer_int_handler();
 
           clear_buffer();
-          // TODO: draw game entities here
+          
+          vg_draw_circle(p1.x, p1.y, p1.radius, p1.color);
+          vg_draw_circle(p2.x, p2.y, p2.radius, p2.color);
+          
           swap_buffers();
         }
 
