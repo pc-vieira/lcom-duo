@@ -6,10 +6,10 @@
 #include "lab2/timer.h"
 #include "lab3/kbc.h"
 #include "lab3/kbd.h"
-#include "lab4/mouse.h"
 #include "lab4/i8042.h"
-#include "lab5/video.h"
+#include "lab4/mouse.h"
 #include "lab5/vbe.h"
+#include "lab5/video.h"
 
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -35,13 +35,18 @@ int(proj_main_loop)(int argc, char *argv[]) {
   }
 
   // Subscribe devices
-  if (timer_subscribe_int(&timer_bit_no) != 0) return 1;
-  if (kbd_subscribe_int(&kbd_bit_no) != 0) return 1;
-  if (mouse_subscribe_int(&mouse_bit_no) != 0) return 1;
+  if (timer_subscribe_int(&timer_bit_no) != 0)
+    return 1;
+  if (kbd_subscribe_int(&kbd_bit_no) != 0)
+    return 1;
+  if (mouse_subscribe_int(&mouse_bit_no) != 0)
+    return 1;
 
   // Initialize graphics mode
-  if (map_vram(0x115) != 0) return 1;
-  if (set_vbe_mode(0x115) != 0) return 1;
+  if (map_vram(0x115) != 0)
+    return 1;
+  if (set_vbe_mode(0x115) != 0)
+    return 1;
 
   uint32_t timer_irq_set = BIT(timer_bit_no);
   uint32_t kbd_irq_set = BIT(kbd_bit_no);
@@ -60,46 +65,49 @@ int(proj_main_loop)(int argc, char *argv[]) {
       continue;
     }
 
-    if (is_ipc_notify(ipc_status)) { 
+    if (is_ipc_notify(ipc_status)) {
       switch (_ENDPOINT_P(msg.m_source)) {
-        case HARDWARE: 
-          if (msg.m_notify.interrupts & timer_irq_set) {
-            timer_int_handler();
-            
-            clear_buffer();
-            // TODO: draw game entities here
-            swap_buffers();
-          }
+      case HARDWARE:
+        if (msg.m_notify.interrupts & timer_irq_set) {
+          timer_int_handler();
 
-          if (msg.m_notify.interrupts & kbd_irq_set) {
-            kbc_ih(); 
-            if (get_scancode() == 0x81) { // ESC break code
-              running = false;
+          clear_buffer();
+          // TODO: draw game entities here
+          swap_buffers();
+        }
+
+        if (msg.m_notify.interrupts & kbd_irq_set) {
+          kbc_ih();
+          if (get_scancode() == 0x81) { // ESC break code
+            running = false;
+          }
+        }
+
+        if (msg.m_notify.interrupts & mouse_irq_set) {
+          mouse_ih();
+          if (!mouse_has_error()) {
+            uint8_t byte = mouse_get_byte();
+            if (mouse_process_byte(mouse_bytes, &mouse_idx, byte)) {
+              struct packet pp;
+              mouse_parse_packet(mouse_bytes, &pp);
+              // mouse logic can go here
             }
           }
-
-          if (msg.m_notify.interrupts & mouse_irq_set) {
-            mouse_ih();
-            if (!mouse_has_error()) {
-                uint8_t byte = mouse_get_byte();
-                if (mouse_process_byte(mouse_bytes, &mouse_idx, byte)) {
-                    struct packet pp;
-                    mouse_parse_packet(mouse_bytes, &pp);
-                    // mouse logic can go here
-                }
-            }
-          }
-          break;
-        default:
-          break; 
+        }
+        break;
+      default:
+        break;
       }
     }
   }
 
   // Unsubscribe devices
-  if (timer_unsubscribe_int() != 0) return 1;
-  if (kbd_unsubscribe_int() != 0) return 1;
-  if (mouse_unsubscribe_int() != 0) return 1;
+  if (timer_unsubscribe_int() != 0)
+    return 1;
+  if (kbd_unsubscribe_int() != 0)
+    return 1;
+  if (mouse_unsubscribe_int() != 0)
+    return 1;
 
   // Disable mouse data reporting
   if (mouse_write_command(MOUSE_DIS_DATA_REPORT) != 0) {
@@ -108,7 +116,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
   }
 
   // Restore text mode and free buffer
-  if (vg_exit() != 0) return 1;
+  if (vg_exit() != 0)
+    return 1;
   free_double_buffer();
 
   return 0;
