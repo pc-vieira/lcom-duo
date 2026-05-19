@@ -5,9 +5,9 @@
 *.a
 *.d
 
-# Ficheiros de Texto e Markdown
-*.txt
-*.md
+# Ficheiros de Log da LCF
+trace.txt
+output.txt
 
 # Executáveis (Adiciona os próximos labs à medida que avanças)
 lab1/lab1
