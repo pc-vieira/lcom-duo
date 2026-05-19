@@ -39,6 +39,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
   if (kbd_subscribe_int(&kbd_bit_no) != 0) return 1;
   if (mouse_subscribe_int(&mouse_bit_no) != 0) return 1;
 
+  // Initialize graphics mode
+  if (map_vram(0x115) != 0) return 1;
+  if (set_vbe_mode(0x115) != 0) return 1;
+
   uint32_t timer_irq_set = BIT(timer_bit_no);
   uint32_t kbd_irq_set = BIT(kbd_bit_no);
   uint32_t mouse_irq_set = BIT(mouse_bit_no);
@@ -61,6 +65,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
         case HARDWARE: 
           if (msg.m_notify.interrupts & timer_irq_set) {
             timer_int_handler();
+            
+            clear_buffer();
+            // TODO: draw game entities here
+            swap_buffers();
           }
 
           if (msg.m_notify.interrupts & kbd_irq_set) {
@@ -98,6 +106,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
     printf("Failed to disable mouse data reporting\n");
     return 1;
   }
+
+  // Restore text mode and free buffer
+  if (vg_exit() != 0) return 1;
+  free_double_buffer();
 
   return 0;
 }

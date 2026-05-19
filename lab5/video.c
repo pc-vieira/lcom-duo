@@ -3,6 +3,8 @@
 #include <machine/int86.h>
 
 static uint8_t *video_mem; /* frame-buffer VM address */
+static uint8_t *double_buffer; /* double buffer */
+static unsigned int vram_size; /* vram total size */
 static unsigned bytes_per_pixel; /* Number of VRAM bytes per pixel */
 static unsigned h_res; /* Horizontal resolution in pixels */
 static unsigned v_res; /* Vertical resolution in pixels */
@@ -24,7 +26,7 @@ int (map_vram)(uint16_t mode) {
     // 3. Grant memory mapping permissions
     struct minix_mem_range mr;
     unsigned int vram_base = vmi.PhysBasePtr;
-    unsigned int vram_size = h_res * v_res * bytes_per_pixel;
+    vram_size = h_res * v_res * bytes_per_pixel;
 
     mr.mr_base = (phys_bytes) vram_base;
     mr.mr_limit = mr.mr_base + vram_size;
@@ -38,6 +40,10 @@ int (map_vram)(uint16_t mode) {
 
     if (video_mem == MAP_FAILED)
        panic("couldn't map video memory");
+
+    double_buffer = (uint8_t *)malloc(vram_size);
+    if (double_buffer == NULL)
+        panic("couldn't allocate memory for double buffer");
 
     return 0;
 }
@@ -79,7 +85,7 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
 
     // 3. Write color bytes to memory (compatible with 1, 2, 3 or 4 bytes per pixel)
     // memcpy is safe here because x86 is Little-Endian
-    memcpy(&video_mem[offset], &color, bytes_per_pixel);
+    memcpy(&double_buffer[offset], &color, bytes_per_pixel);
 
     return 0;
 }
@@ -109,4 +115,19 @@ int (vg_draw_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
         }
     }
     return 0;
+}
+
+void (swap_buffers)() {
+    memcpy(video_mem, double_buffer, vram_size);
+}
+
+void (clear_buffer)() {
+    memset(double_buffer, 0, vram_size);
+}
+
+void (free_double_buffer)() {
+    if (double_buffer != NULL) {
+        free(double_buffer);
+        double_buffer = NULL;
+    }
 }
