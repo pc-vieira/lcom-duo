@@ -61,9 +61,9 @@ int(proj_main_loop)(int argc, char *argv[]) {
   uint8_t mouse_bytes[3];
   uint8_t mouse_idx = 0;
 
-  // Dummy players for Issue 5 Rendering Test
-  Player p1 = { .x = 200, .y = 300, .vx = 0, .vy = 0, .radius = 30, .color = 0x0000FF }; // Blue
-  Player p2 = { .x = 600, .y = 300, .vx = 0, .vy = 0, .radius = 30, .color = 0xFF0000 }; // Red
+  // Dummy players for Issue 5 Rendering Test (Start higher up for Issue 6)
+  Player p1 = { .x = 200, .y = 100, .vx = 0, .vy = 0, .radius = 30, .color = 0x0000FF }; // Blue
+  Player p2 = { .x = 600, .y = 100, .vx = 0, .vy = 0, .radius = 30, .color = 0xFF0000 }; // Red
 
   while (running) {
     if (driver_receive(ANY, &msg, &ipc_status) != 0) {
@@ -76,6 +76,23 @@ int(proj_main_loop)(int argc, char *argv[]) {
       case HARDWARE:
         if (msg.m_notify.interrupts & timer_irq_set) {
           timer_int_handler();
+
+          // Issue 6: Apply Gravity
+          p1.vy += GRAVITY;
+          p1.y += p1.vy;
+          
+          p2.vy += GRAVITY;
+          p2.y += p2.vy;
+
+          // Temporary Invisible Floor at y = 500
+          if (p1.y + p1.radius > 500) {
+              p1.y = 500 - p1.radius;
+              p1.vy = 0;
+          }
+          if (p2.y + p2.radius > 500) {
+              p2.y = 500 - p2.radius;
+              p2.vy = 0;
+          }
 
           clear_buffer();
           

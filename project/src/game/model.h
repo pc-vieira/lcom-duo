@@ -5,6 +5,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#define GRAVITY 1
+
 // Represents a circular player character
 typedef struct {
     int x;          // Center X position
@@ -24,7 +26,7 @@ typedef struct {
 } AABB;
 
 // Represents the current state of user inputs (Keyboard and Mouse)
-// This decouples hardware interrupts from the physics engine!
+// This decouples hardware interrupts from the physics engine
 typedef struct {
     // Player 1 (Keyboard: A, D, W)
     bool p1_move_left;
