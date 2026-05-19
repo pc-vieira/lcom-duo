@@ -11,6 +11,9 @@
 - The `proj_main_loop` in `main.c` is fully functional with a central `driver_receive` event loop.
 - **Double Buffering** and **Graphics Mode (0x115)** are successfully initialized.
 - Pressing `ESC` cleanly restores text mode and exits the game.
+- **[UPDATE - M2 Render Track] Issues #5 and #6 are COMPLETE:**
+  - `Player` structs are defined in `model.h` and rendered as colored circles via `vg_draw_circle()` (`video_gr.c`).
+  - `GRAVITY` is active on Timer ticks. A **temporary invisible floor at `y = 500`** has been added to `main.c` so the game doesn't crash from out-of-bounds falling until Issue #10 (Physics Engine) is merged.
 
 ## 2. Architecture: State Decoupling (The Contract)
 To allow the team of 3 to work in parallel without merge conflicts or blockers, we are using a **State Decoupling** approach. 
