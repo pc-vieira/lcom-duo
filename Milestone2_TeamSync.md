@@ -14,6 +14,11 @@
 - **[UPDATE - M2 Render Track] Issues #5 and #6 are COMPLETE:**
   - `Player` structs are defined in `model.h` and rendered as colored circles via `vg_draw_circle()` (`video_gr.c`).
   - `GRAVITY` is active on Timer ticks. A **temporary invisible floor at `y = 500`** has been added to `main.c` so the game doesn't crash from out-of-bounds falling until Issue #10 (Physics Engine) is merged.
+- **[UPDATE - M2 Controls Track] Issues #7 and #8 are COMPLETE:**
+  - `controls.c` and `controls.h` are implemented.
+  - Player 1 keyboard mapping updates `InputState`.
+  - Player 2 mouse mapping (buttons/delta) updates `InputState`.
+  - Interrupts in `main.c` call the control update functions.
 
 ## 2. Architecture: State Decoupling (The Contract)
 To allow the team of 3 to work in parallel without merge conflicts or blockers, we are using a **State Decoupling** approach. 
