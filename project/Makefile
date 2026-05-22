@@ -5,7 +5,7 @@ PROG=proj
 .PATH.c: src src/game
 
 # source code files to be compiled
-SRCS = main.c video_gr.c
+SRCS = main.c video_gr.c controls.c
 
 # additional compilation flags
 CPPFLAGS += -pedantic -I../ -D __LCOM_OPTIMIZED__

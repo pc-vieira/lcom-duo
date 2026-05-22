@@ -12,6 +12,7 @@
 #include "lab5/video.h"
 #include "game/model.h"
 #include "game/video_gr.h"
+#include "game/controls.h"
 
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -65,6 +66,11 @@ int(proj_main_loop)(int argc, char *argv[]) {
   Player p1 = { .x = 200, .y = 100, .vx = 0, .vy = 0, .radius = 30, .color = 0x0000FF }; // Blue
   Player p2 = { .x = 600, .y = 100, .vx = 0, .vy = 0, .radius = 30, .color = 0xFF0000 }; // Red
 
+  InputState input = {
+    .p1_move_left = false, .p1_move_right = false, .p1_jump = false,
+    .p2_move_left = false, .p2_move_right = false, .p2_jump = false
+  };
+
   while (running) {
     if (driver_receive(ANY, &msg, &ipc_status) != 0) {
       printf("driver_receive failed with: %d", ipc_status);
@@ -104,9 +110,11 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
         if (msg.m_notify.interrupts & kbd_irq_set) {
           kbc_ih();
-          if (get_scancode() == 0x81) { // ESC break code
+          uint8_t scancode = get_scancode();
+          if (scancode == 0x81) { // ESC break code
             running = false;
           }
+          update_p1_controls(&input, scancode);
         }
 
         if (msg.m_notify.interrupts & mouse_irq_set) {
@@ -116,7 +124,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
             if (mouse_process_byte(mouse_bytes, &mouse_idx, byte)) {
               struct packet pp;
               mouse_parse_packet(mouse_bytes, &pp);
-              // mouse logic can go here
+              update_p2_controls(&input, &pp);
             }
           }
         }
