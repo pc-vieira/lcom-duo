@@ -13,6 +13,7 @@
 #include "game/model.h"
 #include "game/video_gr.h"
 #include "game/controls.h"
+#include "game/physics.h"
 
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -83,22 +84,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
         if (msg.m_notify.interrupts & timer_irq_set) {
           timer_int_handler();
 
-          // Issue 6: Apply Gravity
-          p1.vy += GRAVITY;
-          p1.y += p1.vy;
-          
-          p2.vy += GRAVITY;
-          p2.y += p2.vy;
-
-          // Temporary Invisible Floor at y = 500
-          if (p1.y + p1.radius > 500) {
-              p1.y = 500 - p1.radius;
-              p1.vy = 0;
-          }
-          if (p2.y + p2.radius > 500) {
-              p2.y = 500 - p2.radius;
-              p2.vy = 0;
-          }
+          // Apply Physics (Movement & Gravity)
+          update_physics(&p1, &p2, &input);
 
           clear_buffer();
           
@@ -111,10 +98,26 @@ int(proj_main_loop)(int argc, char *argv[]) {
         if (msg.m_notify.interrupts & kbd_irq_set) {
           kbc_ih();
           uint8_t scancode = get_scancode();
-          if (scancode == 0x81) { // ESC break code
+          static bool two_byte = false;
+          uint16_t full_scancode = 0;
+
+          if (scancode == 0xE0) {
+              two_byte = true;
+              continue; // Wait for the next byte
+          }
+
+          if (two_byte) {
+              full_scancode = (0xE0 << 8) | scancode;
+              two_byte = false;
+          } else {
+              full_scancode = scancode;
+          }
+
+          if (full_scancode == 0x81) { // ESC break code
             running = false;
           }
-          update_p1_controls(&input, scancode);
+          
+          update_kbd_controls(&input, full_scancode);
         }
 
         if (msg.m_notify.interrupts & mouse_irq_set) {
@@ -124,7 +127,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
             if (mouse_process_byte(mouse_bytes, &mouse_idx, byte)) {
               struct packet pp;
               mouse_parse_packet(mouse_bytes, &pp);
-              update_p2_controls(&input, &pp);
+              update_mouse_controls(&input, &pp);
             }
           }
         }
