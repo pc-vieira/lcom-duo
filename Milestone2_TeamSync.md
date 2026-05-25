@@ -16,9 +16,9 @@
   - `GRAVITY` is active on Timer ticks. A **temporary invisible floor at `y = 500`** has been added to `main.c` so the game doesn't crash from out-of-bounds falling until Issue #10 (Physics Engine) is merged.
 - **[UPDATE - M2 Controls Track] Issues #7 and #8 are COMPLETE:**
   - `controls.c` and `controls.h` are implemented.
-  - Player 1 keyboard mapping updates `InputState`.
-  - Player 2 mouse mapping (buttons/delta) updates `InputState`.
-  - Interrupts in `main.c` call the control update functions.
+  - Player 1 keyboard mapping (A, D, W) updates `InputState`.
+  - Player 2 mouse mapping (Left Click -> Move Left, Right Click -> Move Right, Middle Click -> Jump) is fully implemented and updates `InputState`.
+  - Interrupts in `main.c` check for read errors (`get_ih_error()`) and call the control update functions.
 
 ## 2. Architecture: State Decoupling (The Contract)
 To allow the team of 3 to work in parallel without merge conflicts or blockers, we are using a **State Decoupling** approach. 

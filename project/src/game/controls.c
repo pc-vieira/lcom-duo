@@ -21,33 +21,15 @@ void update_kbd_controls(InputState *in, uint16_t scancode) {
         case KBD_W_BREAK:
             in->p1_jump = false;
             break;
-            
-        // Player 2
-        case KBD_LEFT_MAKE:
-            in->p2_move_left = true;
-            break;
-        case KBD_LEFT_BREAK:
-            in->p2_move_left = false;
-            break;
-        case KBD_RIGHT_MAKE:
-            in->p2_move_right = true;
-            break;
-        case KBD_RIGHT_BREAK:
-            in->p2_move_right = false;
-            break;
-        case KBD_UP_MAKE:
-            in->p2_jump = true;
-            break;
-        case KBD_UP_BREAK:
-            in->p2_jump = false;
-            break;
         default:
             break;
     }
 }
 
 void update_mouse_controls(InputState *in, struct packet *pp) {
-    // Mouse no longer controls player 2 movement as per user request
-    (void)in;
-    (void)pp;
+    if (in == NULL || pp == NULL) return;
+    
+    in->p2_move_left = pp->lb;
+    in->p2_move_right = pp->rb;
+    in->p2_jump = pp->mb;
 }

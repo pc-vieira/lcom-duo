@@ -97,27 +97,29 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
         if (msg.m_notify.interrupts & kbd_irq_set) {
           kbc_ih();
-          uint8_t scancode = get_scancode();
-          static bool two_byte = false;
-          uint16_t full_scancode = 0;
+          if (!get_ih_error()) {
+            uint8_t scancode = get_scancode();
+            static bool two_byte = false;
+            uint16_t full_scancode = 0;
 
-          if (scancode == 0xE0) {
-              two_byte = true;
-              continue; // Wait for the next byte
-          }
+            if (scancode == 0xE0) {
+                two_byte = true;
+                continue; // Wait for the next byte
+            }
 
-          if (two_byte) {
-              full_scancode = (0xE0 << 8) | scancode;
-              two_byte = false;
-          } else {
-              full_scancode = scancode;
-          }
+            if (two_byte) {
+                full_scancode = (0xE0 << 8) | scancode;
+                two_byte = false;
+            } else {
+                full_scancode = scancode;
+            }
 
-          if (full_scancode == 0x81) { // ESC break code
-            running = false;
+            if (full_scancode == 0x81) { // ESC break code
+              running = false;
+            }
+            
+            update_kbd_controls(&input, full_scancode);
           }
-          
-          update_kbd_controls(&input, full_scancode);
         }
 
         if (msg.m_notify.interrupts & mouse_irq_set) {
