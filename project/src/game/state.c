@@ -61,7 +61,7 @@ void update_game_state_tick(InputState *in) {
 }
 
 void update_game_state_mouse(struct packet *pp) {
-    if (current_state == STATE_MENU) {
+    if (current_state == STATE_MENU || current_state == STATE_GAME_OVER) {
         // Update menu cursor coordinates based on packet deltas
         menu_cursor.x += pp->delta_x;
         // Y delta is positive upwards, graphic screen coordinate is positive downwards
@@ -72,7 +72,9 @@ void update_game_state_mouse(struct packet *pp) {
         if (menu_cursor.x >= SCREEN_WIDTH) menu_cursor.x = SCREEN_WIDTH - 1;
         if (menu_cursor.y < 0) menu_cursor.y = 0;
         if (menu_cursor.y >= SCREEN_HEIGHT) menu_cursor.y = SCREEN_HEIGHT - 1;
+    }
 
+    if (current_state == STATE_MENU) {
         // Check for click actions
         if (pp->lb) {
             // Check if Play button is clicked
@@ -89,6 +91,15 @@ void update_game_state_mouse(struct packet *pp) {
             else if (menu_cursor.x >= exit_button.x && menu_cursor.x < exit_button.x + exit_button.width &&
                      menu_cursor.y >= exit_button.y && menu_cursor.y < exit_button.y + exit_button.height) {
                 game_running = false;
+            }
+        }
+    }
+    else if (current_state == STATE_GAME_OVER) {
+        // Click on victory button (gold box: x=350, y=270, w=100, h=60) returns to menu
+        if (pp->lb) {
+            if (menu_cursor.x >= 350 && menu_cursor.x < 450 &&
+                menu_cursor.y >= 270 && menu_cursor.y < 330) {
+                current_state = STATE_MENU;
             }
         }
     }
@@ -132,8 +143,19 @@ void draw_current_state() {
         // Draw Game Over Screen (Gray container box)
         vg_draw_rectangle(200, 150, 400, 300, 0x333333); // Container Box
 
-        // Draw a central Victory Box (Gold colored rectangle) to indicate victory
-        vg_draw_rectangle(350, 270, 100, 60, 0xD4AF37); // Gold Box
+        // Draw a central Victory Box (Gold colored rectangle) to indicate victory (with hover highlight)
+        bool hover_victory = (menu_cursor.x >= 350 && menu_cursor.x < 450 &&
+                              menu_cursor.y >= 270 && menu_cursor.y < 330);
+        vg_draw_rectangle(350, 270, 100, 60, hover_victory ? 0xFFD700 : 0xD4AF37);
+
+        // Draw crosshair cursor in game over screen
+        int cx = menu_cursor.x;
+        int cy = menu_cursor.y;
+        
+        vg_draw_hline(cx - 5, cy, 11, menu_cursor.color);
+        for (int i = -5; i <= 5; i++) {
+            vg_draw_pixel(cx, cy + i, menu_cursor.color);
+        }
     }
 }
 
