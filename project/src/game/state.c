@@ -11,6 +11,14 @@ static Player p2;
 static Button play_button;
 static Button exit_button;
 
+static AABB levels[] = {
+    { .x = 0, .y = 500, .width = 800, .height = 100 },    // Floor
+    { .x = 300, .y = 350, .width = 200, .height = 50 },   // Floating Platform
+    { .x = -50, .y = 0, .width = 50, .height = 600 },     // Left invisible Wall
+    { .x = 800, .y = 0, .width = 50, .height = 600 }      // Right invisible Wall
+};
+static int num_levels = sizeof(levels) / sizeof(levels[0]);
+
 void init_game_state() {
     current_state = STATE_MENU;
     game_running = true;
@@ -51,7 +59,7 @@ void init_game_state() {
 void update_game_state_tick(InputState *in) {
     if (current_state == STATE_GAMEPLAY) {
         // Run physics and update players positions
-        update_physics(&p1, &p2, in);
+        update_physics(&p1, &p2, levels, num_levels, in);
 
         // Win/Level Complete condition: both players reach the exit zone (right edge)
         if (p1.x + p1.radius >= 770 && p2.x + p2.radius >= 770) {
@@ -129,11 +137,17 @@ void draw_current_state() {
         }
     } 
     else if (current_state == STATE_GAMEPLAY) {
-        // 1. Draw Temporary Green Floor Line
-        vg_draw_hline(0, FLOOR_Y, SCREEN_WIDTH, 0x00FF00); // Green Floor
+        // 1. Draw Visible Platforms
+        // levels[0] is the Floor. Green grass top, Brown dirt body
+        vg_draw_rectangle(levels[0].x, levels[0].y, levels[0].width, 5, 0x00FF00); // Grass
+        vg_draw_rectangle(levels[0].x, levels[0].y + 5, levels[0].width, levels[0].height - 5, 0x5C4033); // Dirt (Brown)
+
+        // levels[1] is the Floating Platform. Green grass top, Grey stone body
+        vg_draw_rectangle(levels[1].x, levels[1].y, levels[1].width, 5, 0x00FF00); // Grass
+        vg_draw_rectangle(levels[1].x, levels[1].y + 5, levels[1].width, levels[1].height - 5, 0x555555); // Stone (Grey)
         
-        // 2. Draw Exit Zone (a small yellow stripe on the right side)
-        vg_draw_rectangle(770, FLOOR_Y - 80, 30, 80, 0xFFFF00); // Yellow Door Area
+        // 2. Draw Exit Zone (a small yellow stripe on the right side of the floor)
+        vg_draw_rectangle(770, levels[0].y - 80, 30, 80, 0xFFFF00); // Yellow Door Area
 
         // 3. Draw Players
         vg_draw_circle(p1.x, p1.y, p1.radius, p1.color);
