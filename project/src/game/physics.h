@@ -5,15 +5,16 @@
 
 #define WALK_SPEED 5
 #define JUMP_VELOCITY -15
-#define FLOOR_Y 500
 
 /**
  * @brief Updates players positions and velocities based on input and physics
  * 
  * @param p1 Pointer to Player 1
  * @param p2 Pointer to Player 2
+ * @param levels Array of AABBs representing platforms/walls
+ * @param num_levels Number of AABBs in the array
  * @param in Pointer to current InputState
  */
-void update_physics(Player *p1, Player *p2, InputState *in);
+void update_physics(Player *p1, Player *p2, AABB *levels, int num_levels, InputState *in);
 
 #endif // _LCOM_PHYSICS_H_

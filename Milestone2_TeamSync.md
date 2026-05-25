@@ -19,6 +19,11 @@
   - Player 1 keyboard mapping (A, D, W) updates `InputState`.
   - Player 2 mouse mapping (Left Click -> Move Left, Right Click -> Move Right, Middle Click -> Jump) is fully implemented and updates `InputState`.
   - Interrupts in `main.c` check for read errors (`get_ih_error()`) and call the control update functions.
+- **[UPDATE - M2 Physics Track] Issues #9 and #10 are COMPLETE:**
+  - `physics.c` and `physics.h` are implemented.
+  - `update_physics` correctly translates `InputState` into velocity changes for both players.
+  - Circle-to-AABB collision math is fully implemented for X and Y axes independently, allowing for proper wall sliding and floor resting.
+  - Replaced the temporary invisible floor in `main.c` with an array of `AABB` structs passed directly to `update_physics`.
 
 ## 2. Architecture: State Decoupling (The Contract)
 To allow the team of 3 to work in parallel without merge conflicts or blockers, we are using a **State Decoupling** approach. 

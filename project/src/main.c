@@ -72,6 +72,14 @@ int(proj_main_loop)(int argc, char *argv[]) {
     .p2_move_left = false, .p2_move_right = false, .p2_jump = false
   };
 
+  AABB levels[] = {
+    { .x = 0, .y = 500, .width = 800, .height = 100 },    // Floor
+    { .x = 300, .y = 350, .width = 200, .height = 50 },   // Floating Platform
+    { .x = -50, .y = 0, .width = 50, .height = 600 },     // Left invisible Wall
+    { .x = 800, .y = 0, .width = 50, .height = 600 }      // Right invisible Wall
+  };
+  int num_levels = sizeof(levels) / sizeof(levels[0]);
+
   while (running) {
     if (driver_receive(ANY, &msg, &ipc_status) != 0) {
       printf("driver_receive failed with: %d", ipc_status);
@@ -85,7 +93,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
           timer_int_handler();
 
           // Apply Physics (Movement & Gravity)
-          update_physics(&p1, &p2, &input);
+          update_physics(&p1, &p2, levels, num_levels, &input);
 
           clear_buffer();
           
@@ -140,23 +148,23 @@ int(proj_main_loop)(int argc, char *argv[]) {
     }
   }
 
-  // Unsubscribe devices
-  if (timer_unsubscribe_int() != 0)
-    return 1;
-  if (kbd_unsubscribe_int() != 0)
-    return 1;
-  if (mouse_unsubscribe_int() != 0)
-    return 1;
+  // 1. Disable mouse data reporting FIRST
+  mouse_write_command(MOUSE_DIS_DATA_REPORT);
 
-  // Disable mouse data reporting
-  if (mouse_write_command(MOUSE_DIS_DATA_REPORT) != 0) {
-    printf("Failed to disable mouse data reporting\n");
-    return 1;
+  // 2. Flush KBC OUT_BUF to prevent MINIX terminal hang
+  uint8_t stat, junk;
+  while (kbc_read_status(&stat) == 0 && (stat & 0x01)) {
+      kbc_read_output(0x60, &junk);
+      tickdelay(micros_to_ticks(10000));
   }
 
-  // Restore text mode and free buffer
-  if (vg_exit() != 0)
-    return 1;
+  // 3. Unsubscribe devices (ignore errors to ensure we reach vg_exit)
+  timer_unsubscribe_int();
+  kbd_unsubscribe_int();
+  mouse_unsubscribe_int();
+
+  // 4. Always restore text mode and free buffer
+  vg_exit();
   free_double_buffer();
 
   return 0;

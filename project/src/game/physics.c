@@ -1,57 +1,78 @@
 #include "physics.h"
 
-void update_physics(Player *p1, Player *p2, InputState *in) {
-    // ---- Player 1 Physics ----
-    
+// Helper function to check Circle-AABB collision
+static bool check_circle_aabb(Player *p, AABB *aabb) {
+    int closestX = p->x;
+    if (closestX < aabb->x) closestX = aabb->x;
+    else if (closestX > aabb->x + aabb->width) closestX = aabb->x + aabb->width;
+
+    int closestY = p->y;
+    if (closestY < aabb->y) closestY = aabb->y;
+    else if (closestY > aabb->y + aabb->height) closestY = aabb->y + aabb->height;
+
+    int distanceX = p->x - closestX;
+    int distanceY = p->y - closestY;
+
+    return (distanceX * distanceX + distanceY * distanceY) < (p->radius * p->radius);
+}
+
+static void update_single_player(Player *p, bool move_left, bool move_right, bool jump, AABB *levels, int num_levels) {
     // Horizontal Movement
-    if (in->p1_move_left && !in->p1_move_right) {
-        p1->vx = -WALK_SPEED;
-    } else if (in->p1_move_right && !in->p1_move_left) {
-        p1->vx = WALK_SPEED;
+    if (move_left && !move_right) {
+        p->vx = -WALK_SPEED;
+    } else if (move_right && !move_left) {
+        p->vx = WALK_SPEED;
     } else {
-        p1->vx = 0;
+        p->vx = 0;
     }
 
-    // Jump (can only jump if exactly on or below the temporary floor)
-    if (in->p1_jump && (p1->y + p1->radius >= FLOOR_Y)) {
-        p1->vy = JUMP_VELOCITY;
+    // Check Grounded State
+    bool is_grounded = false;
+    p->y += 1;
+    for (int i = 0; i < num_levels; i++) {
+        if (check_circle_aabb(p, &levels[i])) {
+            is_grounded = true;
+            break;
+        }
     }
-
-    // Apply Velocity and Gravity
-    p1->x += p1->vx;
-    p1->vy += GRAVITY;
-    p1->y += p1->vy;
-
-    // Floor Collision
-    if (p1->y + p1->radius > FLOOR_Y) {
-        p1->y = FLOOR_Y - p1->radius;
-        p1->vy = 0;
-    }
-
-    // ---- Player 2 Physics ----
-    
-    // Horizontal Movement
-    if (in->p2_move_left && !in->p2_move_right) {
-        p2->vx = -WALK_SPEED;
-    } else if (in->p2_move_right && !in->p2_move_left) {
-        p2->vx = WALK_SPEED;
-    } else {
-        p2->vx = 0;
-    }
+    p->y -= 1;
 
     // Jump
-    if (in->p2_jump && (p2->y + p2->radius >= FLOOR_Y)) {
-        p2->vy = JUMP_VELOCITY;
+    if (jump && is_grounded) {
+        p->vy = JUMP_VELOCITY;
     }
 
-    // Apply Velocity and Gravity
-    p2->x += p2->vx;
-    p2->vy += GRAVITY;
-    p2->y += p2->vy;
-
-    // Floor Collision
-    if (p2->y + p2->radius > FLOOR_Y) {
-        p2->y = FLOOR_Y - p2->radius;
-        p2->vy = 0;
+    // Apply X Velocity
+    p->x += p->vx;
+    // Resolve X Collisions
+    for (int i = 0; i < num_levels; i++) {
+        if (check_circle_aabb(p, &levels[i])) {
+            if (p->vx > 0) { // moving right
+                p->x = levels[i].x - p->radius;
+            } else if (p->vx < 0) { // moving left
+                p->x = levels[i].x + levels[i].width + p->radius;
+            }
+            p->vx = 0;
+        }
     }
+
+    // Apply Y Velocity and Gravity
+    p->vy += GRAVITY;
+    p->y += p->vy;
+    // Resolve Y Collisions
+    for (int i = 0; i < num_levels; i++) {
+        if (check_circle_aabb(p, &levels[i])) {
+            if (p->vy > 0) { // falling down
+                p->y = levels[i].y - p->radius;
+            } else if (p->vy < 0) { // moving up
+                p->y = levels[i].y + levels[i].height + p->radius;
+            }
+            p->vy = 0;
+        }
+    }
+}
+
+void update_physics(Player *p1, Player *p2, AABB *levels, int num_levels, InputState *in) {
+    update_single_player(p1, in->p1_move_left, in->p1_move_right, in->p1_jump, levels, num_levels);
+    update_single_player(p2, in->p2_move_left, in->p2_move_right, in->p2_jump, levels, num_levels);
 }
