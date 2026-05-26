@@ -73,13 +73,24 @@ To allow the team to work in parallel without merge conflicts, we continue to en
 
 ---
 
+### Additional Polish & Game Flow Issues (Unassigned) -> Issues #23, #24 & #25
+* **Focus**: Game loops, transition flows, resetting states, level design, and input fields.
+* **Tasks**:
+  * **Issue #23 (Implement level transition flow and level reset/retry mechanisms)**:
+    * Add logic to transition from Level 1 to Level 2 and Level 3 upon reaching the exit gates.
+    * Implement a quick retry/reset (e.g. via the 'R' key or on-screen button) when a player dies, resetting character spawns, keys, and doors.
+  * **Issue #24 (Design level text files for progression)**:
+    * Design and write the text files for multiple levels (e.g. `level1.txt`, `level2.txt`, `level3.txt`) with engaging platforming puzzles, platform tiles, and hazards.
+  * **Issue #25 (Implement player name input on the leaderboard victory screen)**:
+    * Handle keyboard interrupts on the victory screen to allow players to type their name/initials (e.g. "ABC") before saving the high score.
+
+---
+
 ## 4. Final Optional Phase (Post-Integration) -> Issue #22
 * **Tasks**:
   * **Issue #22 (Implement Serial Port multiplayer/communication if time permits)**:
     * Setup UART interrupts to transmit/receive `InputState` changes, enabling cooperative multiplayer across two separate MINIX machines once all visual and gameplay elements are finalized.
 * **Branch**: `feature/m3-serial-multiplayer`
-
----
 
 ## 4. Git Flow & Rules
 1. **Never commit directly to `main` or `develop`.**
