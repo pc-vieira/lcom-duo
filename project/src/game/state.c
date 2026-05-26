@@ -15,6 +15,53 @@ static Button play_button;
 static Button exit_button;
 
 static LevelData current_level;
+static int current_level_number = 1;
+
+static void load_level_by_number(int num) {
+    char path[128];
+    sprintf(path, "level%d.txt", num);
+    
+    char fallback_path[128];
+    sprintf(fallback_path, "/home/lcom/labs/shared/project/level%d.txt", num);
+
+    if (map_load(path, &current_level) != 0) {
+        if (map_load(fallback_path, &current_level) != 0) {
+            // Default Level Setup
+            current_level.num_platforms = 0;
+            current_level.platforms[0] = (AABB){ .x = 0, .y = 500, .width = 800, .height = 100 };
+            current_level.platform_types[0] = TILE_STONE;
+            current_level.platforms[1] = (AABB){ .x = 300, .y = 350, .width = 200, .height = 32 };
+            current_level.platform_types[1] = TILE_STONE;
+            current_level.platforms[2] = (AABB){ .x = -50, .y = 0, .width = 50, .height = 600 };
+            current_level.platform_types[2] = TILE_STONE;
+            current_level.platforms[3] = (AABB){ .x = 800, .y = 0, .width = 50, .height = 600 };
+            current_level.platform_types[3] = TILE_STONE;
+            current_level.num_platforms = 4;
+            current_level.p1_spawn_x = 200;
+            current_level.p1_spawn_y = 100;
+            current_level.p2_spawn_x = 600;
+            current_level.p2_spawn_y = 100;
+            current_level.exit_x = 750;
+            current_level.exit_y = 420;
+            current_level.exit_width = 30;
+            current_level.exit_height = 80;
+        }
+    }
+
+    p1.x = current_level.p1_spawn_x;
+    p1.y = current_level.p1_spawn_y;
+    p1.vx = 0;
+    p1.vy = 0;
+    p1.radius = 16;
+    p1.color = 0x0000FF; // Blue
+
+    p2.x = current_level.p2_spawn_x;
+    p2.y = current_level.p2_spawn_y;
+    p2.vx = 0;
+    p2.vy = 0;
+    p2.radius = 16;
+    p2.color = 0xFF0000; // Red
+}
 
 void init_game_state() {
     current_state = STATE_MENU;
@@ -38,44 +85,8 @@ void init_game_state() {
     exit_button.base_color = 0x880000;  // Dark Red
     exit_button.hover_color = 0xFF0000; // Bright Red
 
-    // Try loading level 1 with fallbacks
-    if (map_load("level1.txt", &current_level) != 0) {
-        if (map_load("/home/lcom/labs/shared/project/level1.txt", &current_level) != 0) {
-            // Default Level Setup
-            current_level.num_platforms = 0;
-            current_level.platforms[0] = (AABB){ .x = 0, .y = 500, .width = 800, .height = 100 };
-            current_level.platform_types[0] = TILE_STONE;
-            current_level.platforms[1] = (AABB){ .x = 300, .y = 350, .width = 200, .height = 50 };
-            current_level.platform_types[1] = TILE_STONE;
-            current_level.platforms[2] = (AABB){ .x = -50, .y = 0, .width = 50, .height = 600 };
-            current_level.platform_types[2] = TILE_STONE;
-            current_level.platforms[3] = (AABB){ .x = 800, .y = 0, .width = 50, .height = 600 };
-            current_level.platform_types[3] = TILE_STONE;
-            current_level.num_platforms = 4;
-            current_level.p1_spawn_x = 200;
-            current_level.p1_spawn_y = 100;
-            current_level.p2_spawn_x = 600;
-            current_level.p2_spawn_y = 100;
-            current_level.exit_x = 750;
-            current_level.exit_y = 420;
-            current_level.exit_width = 30;
-            current_level.exit_height = 80;
-        }
-    }
-
-    p1.x = current_level.p1_spawn_x;
-    p1.y = current_level.p1_spawn_y;
-    p1.vx = 0;
-    p1.vy = 0;
-    p1.radius = 8;
-    p1.color = 0x0000FF; // Blue
-
-    p2.x = current_level.p2_spawn_x;
-    p2.y = current_level.p2_spawn_y;
-    p2.vx = 0;
-    p2.vy = 0;
-    p2.radius = 8;
-    p2.color = 0xFF0000; // Red
+    current_level_number = 1;
+    load_level_by_number(current_level_number);
 }
 
 void update_game_state_tick(InputState *in) {
@@ -89,7 +100,15 @@ void update_game_state_tick(InputState *in) {
         bool p2_in_exit = (p2.x + p2.radius >= current_level.exit_x && p2.x - p2.radius <= current_level.exit_x + current_level.exit_width &&
                            p2.y + p2.radius >= current_level.exit_y && p2.y - p2.radius <= current_level.exit_y + current_level.exit_height);
         if (p1_in_exit && p2_in_exit) {
-            current_state = STATE_GAME_OVER;
+            if (current_level_number == 1) {
+                current_level_number = 2;
+                load_level_by_number(current_level_number);
+            } else if (current_level_number == 2) {
+                current_level_number = 3;
+                load_level_by_number(current_level_number);
+            } else {
+                current_state = STATE_GAME_OVER;
+            }
         }
     }
 }
@@ -115,14 +134,9 @@ void update_game_state_mouse(struct packet *pp) {
             if (menu_cursor.x >= play_button.x && menu_cursor.x < play_button.x + play_button.width &&
                 menu_cursor.y >= play_button.y && menu_cursor.y < play_button.y + play_button.height) {
                 
-                // Reset player states for a new game
-                p1.x = current_level.p1_spawn_x;
-                p1.y = current_level.p1_spawn_y;
-                p1.vx = 0; p1.vy = 0;
-                
-                p2.x = current_level.p2_spawn_x;
-                p2.y = current_level.p2_spawn_y;
-                p2.vx = 0; p2.vy = 0;
+                // Reset to level 1 for a new game
+                current_level_number = 1;
+                load_level_by_number(current_level_number);
                 
                 current_state = STATE_GAMEPLAY;
             }
@@ -201,9 +215,9 @@ void draw_current_state() {
             }
         }
 
-        // 3. Draw Players
-        vg_draw_xpm_direct(fireboy_xpm, p1.x - 8, p1.y - 8);
-        vg_draw_xpm_direct(watergirl_xpm, p2.x - 8, p2.y - 8);
+        // 3. Draw Players (Scaled by 2)
+        vg_draw_xpm_scaled(fireboy_xpm, p1.x - 16, p1.y - 16, 2);
+        vg_draw_xpm_scaled(watergirl_xpm, p2.x - 16, p2.y - 16, 2);
     } 
     else if (current_state == STATE_GAME_OVER) {
         // Draw Game Over Screen (Gray container box)
