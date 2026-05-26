@@ -36,30 +36,48 @@ To allow the team to work in parallel without merge conflicts, we continue to en
 
 ---
 
-## 3. Work Division & Responsibilities (Milestone 3)
+## 3. Work Division & Responsibilities (Milestone 3 - Refined)
 
-### Member A (Rendering & Game State) -> Issues #11 & #12
-- **Focus**: Graphical assets integration and UI polish.
-- **Tasks**:
-  - Load XPM sprites (using `vg_draw_xpm()`) for player characters (replacing simple circles) and wall blocks (replacing lines).
-  - Implement a grid/map loader that parses text files (e.g., `level1.txt`) to generate `AABB` platform coordinates dynamically.
-- **Branch**: `feature/m3-menu-state`
+### Member A (Graphics, Assets & Map Loading) -> Issues #16 & #17
+* **Focus**: Visual engine, text rendering, and level generator.
+* **Tasks**:
+  * **Issue #16 (Integrate XPM assets for players/tiles and implement a basic text renderer)**:
+    * Import/define XPM sprites for characters (Fire & Water) and tiles for level blocks (Stone, Fire/Lava, Water, Acid).
+    * Implement a basic text renderer (using an XPM font/alphabet) to render text on buttons (e.g. "PLAY", "EXIT", "LEADERBOARD") and numbers (for the timer).
+  * **Issue #17 (Implement a dynamic map loader from level text files)**:
+    * Build a level parser that reads text files (e.g. `level1.txt`) to dynamically load platform coordinates, player spawn points, and exit doors.
+* **Branch**: `feature/m3-graphics-loader`
 
-### Member B (Input & Controls) -> Issue #13
-- **Focus**: Hardware cursor feedback and control tuning.
-- **Tasks**:
-  - Fine-tune mouse cursor responsiveness (scaling, bounds checking, and pointer physics).
-  - Assist Member C in linking control structures for the Serial Port multiplayer.
-- **Branch**: `feature/m3-controls`
+### Member B (Interactive Elements & Game Customization) -> Issues #18 & #19
+* **Focus**: Puzzle mechanisms, game tuning, and level progression.
+* **Tasks**:
+  * **Issue #18 (Implement hazards and interactive puzzle elements)**:
+    * Implement pressure plates (buttons on the floor) that open/close specific platform doors.
+    * Implement key pickups (red and blue keys) that both players must collect to open the exit doors.
+    * Implement hazard collisions: blue player dies in Lava, red player dies in Water, and both die in Acid.
+  * **Issue #19 (Fine-tune mouse cursor and implement a level selection menu)**:
+    * Replace the crosshair cursor with a hand/arrow XPM sprite.
+    * Implement a Level Selection Screen in the Menu to choose which map to load.
+* **Branch**: `feature/m3-gameplay-tuning`
 
-### Member C (Physics, RTC & Serial Port) -> Issues #14 & #15
-- **Focus**: Physics collision integration, RTC leaderboard, and optional multiplayer.
-- **Tasks**:
-  - Finalize and merge `feature/m2-physics` branch to replace the `FLOOR_Y` placeholder with real Circle-to-AABB platform collisions.
-  - Integrate the RTC driver (`lab1/rtc.c`) to read current date/time registers.
-  - Implement leaderboard file saving and display on high score screens.
-  - (Optional) Implement Serial Port UART interrupts for local VM multiplayer.
-- **Branch**: `feature/m3-physics-rtc`
+### Member C (RTC, Leaderboard & Game Timer) -> Issues #20 & #21
+* **Focus**: Time tracking, date/time retrieval, and persistent scoreboard.
+* **Tasks**:
+  * **Issue #20 (Integrate RTC driver for real date/time and implement a game timer)**:
+    * Integrate the low-level RTC driver to read BCD/binary registers (day, month, year, hours, minutes, seconds).
+    * Implement a visual Game Timer updated via hardware timer interrupts during gameplay.
+  * **Issue #21 (Implement leaderboard saving/loading file system and display high scores screen)**:
+    * Implement reading/writing high scores to a local file in MINIX.
+    * Create and render the Leaderboard/High Scores screen using the loaded file.
+* **Branch**: `feature/m3-rtc-leaderboard`
+
+---
+
+## 4. Final Optional Phase (Post-Integration) -> Issue #22
+* **Tasks**:
+  * **Issue #22 (Implement Serial Port multiplayer/communication if time permits)**:
+    * Setup UART interrupts to transmit/receive `InputState` changes, enabling cooperative multiplayer across two separate MINIX machines once all visual and gameplay elements are finalized.
+* **Branch**: `feature/m3-serial-multiplayer`
 
 ---
 
