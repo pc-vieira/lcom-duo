@@ -1,0 +1,19 @@
+# Level 1 - Tutorial simples
+# Formato: P x y largura altura  -> plataforma
+#          SPAWN1 x y            -> spawn Jogador 1
+#          SPAWN2 x y            -> spawn Jogador 2
+#          EXIT x y largura altura -> porta de saida
+
+SPAWN1 100 400
+SPAWN2 600 400
+EXIT 750 420 30 80
+
+# Chao principal
+P 0 500 800 100
+
+# Paredes invisiveis
+P -50 0 50 600
+P 800 0 50 600
+
+# Plataforma flutuante central
+P 300 350 200 20

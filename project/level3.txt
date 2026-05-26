@@ -1,0 +1,19 @@
+# Level 3 - Desafio final com plataformas estreitas
+SPAWN1 30 400
+SPAWN2 500 400
+EXIT 750 300 30 80
+
+# Chao
+P 0 500 800 100
+
+# Paredes invisiveis
+P -50 0 50 600
+P 800 0 50 600
+
+# Plataformas estreitas e alternadas
+P 100 420 80 15
+P 250 360 80 15
+P 150 300 80 15
+P 350 240 80 15
+P 500 180 80 15
+P 650 260 120 15

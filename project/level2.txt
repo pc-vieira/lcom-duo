@@ -1,0 +1,17 @@
+# Level 2 - Plataformas em escada
+SPAWN1 50 400
+SPAWN2 700 400
+EXIT 750 200 30 80
+
+# Chao
+P 0 500 800 100
+
+# Paredes invisiveis
+P -50 0 50 600
+P 800 0 50 600
+
+# Escada de plataformas (subir para chegar ao exit)
+P 50  400 150 20
+P 250 300 150 20
+P 450 220 150 20
+P 650 140 150 20
