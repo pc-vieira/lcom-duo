@@ -20,6 +20,10 @@
   - **Platform rendering and physics collisions are integrated**:
     - The platform AABB blocks (green/brown floor and grey/green floating block) are drawn visually inside `STATE_GAMEPLAY`.
     - Circle-to-AABB collisions are active and fully operational using the colleague's physics module.
+  - **Issue #16 (XPM Assets & Text Renderer) and Issue #17 (Dynamic Map Loader) are 100% COMPLETE**:
+    - Imported XPM sprites for characters (Fireboy & Watergirl) and tiles for level blocks (Stone, Lava, Water, Acid), exit doors, and cursors.
+    - Implemented a 6x8 bitmap font text renderer supporting A-Z, 0-9, and punctuation for buttons and menu screens.
+    - Built a level parser that reads text configuration files (`level1.txt`, `level2.txt`, etc.) to dynamically load spawn locations, platform coordinates, hazard types, and exit portals.
 
 ---
 
