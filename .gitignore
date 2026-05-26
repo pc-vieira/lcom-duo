@@ -21,3 +21,6 @@ proj/proj
 # Definições do editor (VS Code, etc)
 .vscode/
 .gdbinit
+
+# Ficheiros de planeamento locais
+design_decisions.md

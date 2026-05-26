@@ -38,6 +38,11 @@ typedef struct {
 void init_game_state();
 
 /**
+ * @brief Resets the current level's dynamic entities (players, keys, doors)
+ */
+void reset_current_level();
+
+/**
  * @brief Updates the game state logic on every timer tick
  * 
  * @param in Pointer to the current InputState

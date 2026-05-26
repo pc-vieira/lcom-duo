@@ -116,6 +116,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
               } else {
                 set_current_state(STATE_MENU);
               }
+            } else if (full_scancode == 0x13) { // R make code
+              reset_current_level();
             } else {
               update_kbd_controls(&input, full_scancode);
             }

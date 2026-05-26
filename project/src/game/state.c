@@ -19,6 +19,18 @@ static AABB levels[] = {
 };
 static int num_levels = sizeof(levels) / sizeof(levels[0]);
 
+static PressurePlate plates[2];
+static int num_plates = 2;
+
+static Door doors[2];
+static int num_doors = 2;
+
+static Key keys[2];
+static int num_keys = 2;
+
+static Hazard hazards[3];
+static int num_hazards = 3;
+
 void init_game_state() {
     current_state = STATE_MENU;
     game_running = true;
@@ -41,25 +53,129 @@ void init_game_state() {
     exit_button.base_color = 0x880000;  // Dark Red
     exit_button.hover_color = 0xFF0000; // Bright Red
 
-    p1.x = 200;
+    p1.x = 40;
     p1.y = 100;
     p1.vx = 0;
     p1.vy = 0;
     p1.radius = 30;
     p1.color = 0x0000FF; // Blue
+    p1.dead = false;
 
-    p2.x = 600;
+    p2.x = 100;
     p2.y = 100;
     p2.vx = 0;
     p2.vy = 0;
     p2.radius = 30;
     p2.color = 0xFF0000; // Red
+    p2.dead = false;
+
+    // Initialize Pressure Plates
+    // Plate 0 (left floor) -> triggers Door 0
+    plates[0].bounds.x = 130;
+    plates[0].bounds.y = 490;
+    plates[0].bounds.width = 30;
+    plates[0].bounds.height = 10;
+    plates[0].pressed = false;
+    plates[0].color = 0xFFA500; // Orange
+
+    // Plate 1 (on floating platform) -> triggers Door 1 (exit door)
+    plates[1].bounds.x = 385;
+    plates[1].bounds.y = 340;
+    plates[1].bounds.width = 30;
+    plates[1].bounds.height = 10;
+    plates[1].pressed = false;
+    plates[1].color = 0xFFA500; // Orange
+
+    // Initialize Doors
+    // Door 0: blocks middle passage
+    doors[0].bounds.x = 270;
+    doors[0].bounds.y = 380;
+    doors[0].bounds.width = 20;
+    doors[0].bounds.height = 120;
+    doors[0].open = false;
+    doors[0].color = 0x8B4513; // SaddleBrown (solid door color)
+    doors[0].trigger_plate_idx = 0; // Triggered by Plate 0
+
+    // Door 1: blocks the exit zone
+    doors[1].bounds.x = 700;
+    doors[1].bounds.y = 420;
+    doors[1].bounds.width = 20;
+    doors[1].bounds.height = 80;
+    doors[1].open = false;
+    doors[1].color = 0x8B4513; // SaddleBrown
+    doors[1].trigger_plate_idx = 1; // Triggered by Plate 1
+
+    // Initialize Keys (on top of floating platform)
+    // Key 0 (Yellow key)
+    keys[0].x = 340;
+    keys[0].y = 320;
+    keys[0].radius = 10;
+    keys[0].color = 0xFFFF00; // Yellow/Gold
+    keys[0].collected = false;
+
+    // Key 1 (Blue key)
+    keys[1].x = 460;
+    keys[1].y = 320;
+    keys[1].radius = 10;
+    keys[1].color = 0x00FFFF; // Cyan
+    keys[1].collected = false;
+
+    // Initialize Hazards
+    // Lava (kills P1 - Blue)
+    hazards[0].bounds.x = 180;
+    hazards[0].bounds.y = 490;
+    hazards[0].bounds.width = 65;
+    hazards[0].bounds.height = 10;
+    hazards[0].type = HAZARD_LAVA;
+
+    // Acid (kills both)
+    hazards[1].bounds.x = 320;
+    hazards[1].bounds.y = 490;
+    hazards[1].bounds.width = 65;
+    hazards[1].bounds.height = 10;
+    hazards[1].type = HAZARD_ACID;
+
+    // Water (kills P2 - Red)
+    hazards[2].bounds.x = 520;
+    hazards[2].bounds.y = 490;
+    hazards[2].bounds.width = 65;
+    hazards[2].bounds.height = 10;
+    hazards[2].type = HAZARD_WATER;
+}
+
+void reset_current_level() {
+    p1.x = 40;
+    p1.y = 100;
+    p1.vx = 0;
+    p1.vy = 0;
+    p1.dead = false;
+
+    p2.x = 100;
+    p2.y = 100;
+    p2.vx = 0;
+    p2.vy = 0;
+    p2.dead = false;
+
+    for (int i = 0; i < num_plates; i++) {
+        plates[i].pressed = false;
+    }
+    for (int i = 0; i < num_doors; i++) {
+        doors[i].open = false;
+    }
+    for (int i = 0; i < num_keys; i++) {
+        keys[i].collected = false;
+    }
 }
 
 void update_game_state_tick(InputState *in) {
     if (current_state == STATE_GAMEPLAY) {
         // Run physics and update players positions
-        update_physics(&p1, &p2, levels, num_levels, in);
+        update_physics(&p1, &p2, levels, num_levels, 
+                       doors, num_doors, 
+                       plates, num_plates, 
+                       keys, num_keys, 
+                       hazards, num_hazards, 
+                       in);
 
         // Win/Level Complete condition: both players reach the exit zone (right edge)
         if (p1.x + p1.radius >= 770 && p2.x + p2.radius >= 770) {
@@ -90,8 +206,7 @@ void update_game_state_mouse(struct packet *pp) {
                 menu_cursor.y >= play_button.y && menu_cursor.y < play_button.y + play_button.height) {
                 
                 // Reset player states for a new game
-                p1.x = 200; p1.y = 100; p1.vx = 0; p1.vy = 0;
-                p2.x = 600; p2.y = 100; p2.vx = 0; p2.vy = 0;
+                reset_current_level();
                 
                 current_state = STATE_GAMEPLAY;
             }
@@ -146,12 +261,49 @@ void draw_current_state() {
         vg_draw_rectangle(levels[1].x, levels[1].y, levels[1].width, 5, 0x00FF00); // Grass
         vg_draw_rectangle(levels[1].x, levels[1].y + 5, levels[1].width, levels[1].height - 5, 0x555555); // Stone (Grey)
         
+        // 1.5. Draw Hazards (Lava, Water, Acid)
+        for (int i = 0; i < num_hazards; i++) {
+            uint32_t color = 0;
+            if (hazards[i].type == HAZARD_LAVA) color = 0xFF5500; // Orange/Red
+            else if (hazards[i].type == HAZARD_WATER) color = 0x0055FF; // Blue
+            else if (hazards[i].type == HAZARD_ACID) color = 0x00FF00; // Green
+            vg_draw_rectangle(hazards[i].bounds.x, hazards[i].bounds.y, hazards[i].bounds.width, hazards[i].bounds.height, color);
+        }
+
+        // 1.6. Draw Pressure Plates
+        for (int i = 0; i < num_plates; i++) {
+            uint32_t color = plates[i].pressed ? 0xFFFF00 : plates[i].color; // Yellow when pressed
+            vg_draw_rectangle(plates[i].bounds.x, plates[i].bounds.y, plates[i].bounds.width, plates[i].bounds.height, color);
+        }
+
+        // 1.7. Draw Doors
+        for (int i = 0; i < num_doors; i++) {
+            if (!doors[i].open) {
+                vg_draw_rectangle(doors[i].bounds.x, doors[i].bounds.y, doors[i].bounds.width, doors[i].bounds.height, doors[i].color);
+            }
+        }
+
+        // 1.8. Draw Keys
+        for (int i = 0; i < num_keys; i++) {
+            if (!keys[i].collected) {
+                vg_draw_circle(keys[i].x, keys[i].y, keys[i].radius, keys[i].color);
+            }
+        }
+
         // 2. Draw Exit Zone (a small yellow stripe on the right side of the floor)
         vg_draw_rectangle(770, levels[0].y - 80, 30, 80, 0xFFFF00); // Yellow Door Area
 
         // 3. Draw Players
-        vg_draw_circle(p1.x, p1.y, p1.radius, p1.color);
-        vg_draw_circle(p2.x, p2.y, p2.radius, p2.color);
+        uint32_t p1_color = p1.dead ? 0x555555 : p1.color; // Dark Grey if dead
+        uint32_t p2_color = p2.dead ? 0x555555 : p2.color;
+        vg_draw_circle(p1.x, p1.y, p1.radius, p1_color);
+        vg_draw_circle(p2.x, p2.y, p2.radius, p2_color);
+
+        // 4. Draw Death Banner if any player died
+        if (p1.dead || p2.dead) {
+            // Draw a solid red banner at the top of the screen to indicate death
+            vg_draw_rectangle(0, 0, SCREEN_WIDTH, 40, 0xFF0000);
+        }
     } 
     else if (current_state == STATE_GAME_OVER) {
         // Draw Game Over Screen (Gray container box)
