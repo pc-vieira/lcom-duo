@@ -5,11 +5,19 @@
 
 #define MAX_AABBS 64
 
+typedef enum {
+    TILE_STONE = 0,
+    TILE_LAVA = 1,
+    TILE_WATER = 2,
+    TILE_ACID = 3
+} TileType;
+
 /**
  * @brief Container for a loaded level's data
  */
 typedef struct {
     AABB platforms[MAX_AABBS];  /*!< Array of platform/wall AABBs */
+    uint8_t platform_types[MAX_AABBS]; /*!< Tile types: 0: Stone, 1: Lava, 2: Water, 3: Acid */
     int  num_platforms;         /*!< Number of loaded platforms */
     int  p1_spawn_x;            /*!< Player 1 spawn X coordinate */
     int  p1_spawn_y;            /*!< Player 1 spawn Y coordinate */

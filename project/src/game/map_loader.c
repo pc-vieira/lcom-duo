@@ -28,7 +28,8 @@ int map_load(const char *path, LevelData *level_out) {
         int a, b, c, d;
 
         if (sscanf(line, "%15s %d %d %d %d", directive, &a, &b, &c, &d) >= 1) {
-            if (strcmp(directive, "P") == 0) {
+            if (strcmp(directive, "P") == 0 || strcmp(directive, "LAVA") == 0 ||
+                strcmp(directive, "WATER") == 0 || strcmp(directive, "ACID") == 0) {
                 if (level_out->num_platforms >= MAX_AABBS) {
                     fclose(fp);
                     return -2; // Too many platforms
@@ -38,6 +39,16 @@ int map_load(const char *path, LevelData *level_out) {
                 plat->y = b;
                 plat->width = c;
                 plat->height = d;
+
+                if (strcmp(directive, "P") == 0)
+                    level_out->platform_types[level_out->num_platforms] = TILE_STONE;
+                else if (strcmp(directive, "LAVA") == 0)
+                    level_out->platform_types[level_out->num_platforms] = TILE_LAVA;
+                else if (strcmp(directive, "WATER") == 0)
+                    level_out->platform_types[level_out->num_platforms] = TILE_WATER;
+                else if (strcmp(directive, "ACID") == 0)
+                    level_out->platform_types[level_out->num_platforms] = TILE_ACID;
+
                 level_out->num_platforms++;
             }
             else if (strcmp(directive, "SPAWN1") == 0) {
