@@ -17,7 +17,9 @@
     - Mouse movement is parsed to move a custom crosshair cursor restricted to screen bounds (`800x600`).
     - Interactive "Play" and "Exit" buttons highlighted on hover.
     - The "Victory" state features a clickable and hover-highlighted gold button that transitions back to the main menu.
-  - **A temporary floor at `y = 500`** is active in `state.c`/`physics.c` until Member C merges the real collision system.
+  - **Platform rendering and physics collisions are integrated**:
+    - The platform AABB blocks (green/brown floor and grey/green floating block) are drawn visually inside `STATE_GAMEPLAY`.
+    - Circle-to-AABB collisions are active and fully operational using the colleague's physics module.
 
 ---
 
