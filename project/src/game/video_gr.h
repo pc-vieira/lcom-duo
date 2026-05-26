@@ -14,4 +14,14 @@
  */
 int vg_draw_circle(uint16_t x, uint16_t y, uint16_t radius, uint32_t color);
 
+/**
+ * @brief Draws an XPM sprite in direct color mode (XPM_8888) with transparency
+ * 
+ * @param xpm Array of strings representing the XPM
+ * @param x Top-left X coordinate
+ * @param y Top-left Y coordinate
+ * @return 0 upon success, non-zero otherwise
+ */
+int vg_draw_xpm_direct(const char *xpm[], uint16_t x, uint16_t y);
+
 #endif /* _LCOM_GAME_VIDEO_GR_H_ */

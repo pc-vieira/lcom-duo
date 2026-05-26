@@ -27,3 +27,25 @@ int vg_draw_circle(uint16_t x, uint16_t y, uint16_t radius, uint32_t color) {
     
     return 0;
 }
+
+int vg_draw_xpm_direct(const char *xpm[], uint16_t x, uint16_t y) {
+    xpm_image_t img;
+    uint8_t *map = xpm_load((xpm_map_t)xpm, XPM_8_8_8_8, &img);
+    if (map == NULL) return 1;
+
+    uint32_t *colors = (uint32_t *)map;
+    uint32_t trans_color = xpm_transparency_color(XPM_8_8_8_8);
+
+    for (int i = 0; i < img.height; i++) {
+        for (int j = 0; j < img.width; j++) {
+            uint32_t color = colors[i * img.width + j];
+            if (color != trans_color) {
+                vg_draw_pixel(x + j, y + i, color);
+            }
+        }
+    }
+
+    free(map);
+    return 0;
+}
+

@@ -78,8 +78,8 @@ void text_draw_char(int x, int y, char c, uint32_t color) {
 
     for (int row = 0; row < CHAR_HEIGHT; row++) {
         for (int col = 0; col < CHAR_WIDTH; col++) {
-            // Check if bit (5 - col) is set in this row
-            if (glyph[row] & (1 << (5 - col))) {
+            // Check if bit col is set in this row
+            if (glyph[row] & (1 << col)) {
                 vg_draw_pixel(x + col, y + row, color);
             }
         }
