@@ -11,6 +11,7 @@
 
 typedef enum {
     STATE_MENU,
+    STATE_LEVEL_SELECT,
     STATE_GAMEPLAY,
     STATE_GAME_OVER
 } GameState;
@@ -36,6 +37,13 @@ typedef struct {
  * @brief Initializes game state, buttons, players, and cursor
  */
 void init_game_state();
+
+/**
+ * @brief Loads a specific level layout
+ * 
+ * @param level_num The number of the level to load (1, 2, or 3)
+ */
+void load_level(int level_num);
 
 /**
  * @brief Resets the current level's dynamic entities (players, keys, doors)

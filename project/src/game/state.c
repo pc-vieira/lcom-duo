@@ -10,26 +10,29 @@ static Player p1;
 static Player p2;
 static Button play_button;
 static Button exit_button;
+static Button level1_button;
+static Button level2_button;
+static Button level3_button;
+static Button back_button;
+static int selected_level = 1;
 
-static AABB levels[] = {
-    { .x = 0, .y = 500, .width = 800, .height = 100 },    // Floor
-    { .x = 300, .y = 350, .width = 200, .height = 50 },   // Floating Platform
-    { .x = -50, .y = 0, .width = 50, .height = 600 },     // Left invisible Wall
-    { .x = 800, .y = 0, .width = 50, .height = 600 }      // Right invisible Wall
-};
-static int num_levels = sizeof(levels) / sizeof(levels[0]);
+static AABB levels[10];
+static int num_levels = 4;
 
-static PressurePlate plates[2];
+static PressurePlate plates[5];
 static int num_plates = 2;
 
-static Door doors[2];
+static Door doors[5];
 static int num_doors = 2;
 
-static Key keys[2];
+static Key keys[5];
 static int num_keys = 2;
 
-static Hazard hazards[3];
+static Hazard hazards[5];
 static int num_hazards = 3;
+
+static int p1_start_x = 40;
+static int p2_start_x = 100;
 
 void init_game_state() {
     current_state = STATE_MENU;
@@ -39,6 +42,7 @@ void init_game_state() {
     menu_cursor.y = SCREEN_HEIGHT / 2;
     menu_cursor.color = 0xFFFFFF; // White
 
+    // Main Menu Buttons
     play_button.x = SCREEN_WIDTH / 2 - 100;
     play_button.y = SCREEN_HEIGHT / 2 - 80;
     play_button.width = 200;
@@ -53,104 +57,309 @@ void init_game_state() {
     exit_button.base_color = 0x880000;  // Dark Red
     exit_button.hover_color = 0xFF0000; // Bright Red
 
-    p1.x = 40;
-    p1.y = 100;
-    p1.vx = 0;
-    p1.vy = 0;
+    // Level Selection Buttons
+    level1_button.x = SCREEN_WIDTH / 2 - 220;
+    level1_button.y = SCREEN_HEIGHT / 2 - 80;
+    level1_button.width = 130;
+    level1_button.height = 60;
+    level1_button.base_color = 0x008888;  // Dark Teal
+    level1_button.hover_color = 0x00FFFF; // Bright Cyan
+
+    level2_button.x = SCREEN_WIDTH / 2 - 65;
+    level2_button.y = SCREEN_HEIGHT / 2 - 80;
+    level2_button.width = 130;
+    level2_button.height = 60;
+    level2_button.base_color = 0x008888;  // Dark Teal
+    level2_button.hover_color = 0x00FFFF; // Bright Cyan
+
+    level3_button.x = SCREEN_WIDTH / 2 + 90;
+    level3_button.y = SCREEN_HEIGHT / 2 - 80;
+    level3_button.width = 130;
+    level3_button.height = 60;
+    level3_button.base_color = 0x008888;  // Dark Teal
+    level3_button.hover_color = 0x00FFFF; // Bright Cyan
+
+    back_button.x = SCREEN_WIDTH / 2 - 100;
+    back_button.y = SCREEN_HEIGHT / 2 + 20;
+    back_button.width = 200;
+    back_button.height = 60;
+    back_button.base_color = 0x880000;  // Dark Red
+    back_button.hover_color = 0xFF0000; // Bright Red
+
     p1.radius = 30;
     p1.color = 0x0000FF; // Blue
     p1.dead = false;
 
-    p2.x = 100;
-    p2.y = 100;
-    p2.vx = 0;
-    p2.vy = 0;
     p2.radius = 30;
     p2.color = 0xFF0000; // Red
     p2.dead = false;
 
-    // Initialize Pressure Plates
-    // Plate 0 (left floor) -> triggers Door 0
-    plates[0].bounds.x = 130;
-    plates[0].bounds.y = 490;
-    plates[0].bounds.width = 30;
-    plates[0].bounds.height = 10;
-    plates[0].pressed = false;
-    plates[0].color = 0xFFA500; // Orange
+    // Load Level 1 by default
+    load_level(1);
+}
 
-    // Plate 1 (on floating platform) -> triggers Door 1 (exit door)
-    plates[1].bounds.x = 385;
-    plates[1].bounds.y = 340;
-    plates[1].bounds.width = 30;
-    plates[1].bounds.height = 10;
-    plates[1].pressed = false;
-    plates[1].color = 0xFFA500; // Orange
+void load_level(int level_num) {
+    selected_level = level_num;
 
-    // Initialize Doors
-    // Door 0: blocks middle passage
-    doors[0].bounds.x = 270;
-    doors[0].bounds.y = 380;
-    doors[0].bounds.width = 20;
-    doors[0].bounds.height = 120;
-    doors[0].open = false;
-    doors[0].color = 0x8B4513; // SaddleBrown (solid door color)
-    doors[0].trigger_plate_idx = 0; // Triggered by Plate 0
+    // Reset base static walls/bounds for all levels
+    // Floor
+    levels[0].x = 0;
+    levels[0].y = 500;
+    levels[0].width = 800;
+    levels[0].height = 100;
 
-    // Door 1: blocks the exit zone
-    doors[1].bounds.x = 700;
-    doors[1].bounds.y = 420;
-    doors[1].bounds.width = 20;
-    doors[1].bounds.height = 80;
-    doors[1].open = false;
-    doors[1].color = 0x8B4513; // SaddleBrown
-    doors[1].trigger_plate_idx = 1; // Triggered by Plate 1
+    // Left invisible Wall
+    levels[1].x = -50;
+    levels[1].y = 0;
+    levels[1].width = 50;
+    levels[1].height = 600;
 
-    // Initialize Keys (on top of floating platform)
-    // Key 0 (Yellow key)
-    keys[0].x = 340;
-    keys[0].y = 320;
-    keys[0].radius = 10;
-    keys[0].color = 0xFFFF00; // Yellow/Gold
-    keys[0].collected = false;
+    // Right invisible Wall
+    levels[2].x = 800;
+    levels[2].y = 0;
+    levels[2].width = 50;
+    levels[2].height = 600;
 
-    // Key 1 (Blue key)
-    keys[1].x = 460;
-    keys[1].y = 320;
-    keys[1].radius = 10;
-    keys[1].color = 0x00FFFF; // Cyan
-    keys[1].collected = false;
+    if (level_num == 1) {
+        // Level 1: The original cooperative layout
+        p1_start_x = 40;
+        p2_start_x = 100;
 
-    // Initialize Hazards
-    // Lava (kills P1 - Blue)
-    hazards[0].bounds.x = 180;
-    hazards[0].bounds.y = 490;
-    hazards[0].bounds.width = 65;
-    hazards[0].bounds.height = 10;
-    hazards[0].type = HAZARD_LAVA;
+        // Platform 0
+        levels[3].x = 300;
+        levels[3].y = 350;
+        levels[3].width = 200;
+        levels[3].height = 50;
+        num_levels = 4;
 
-    // Acid (kills both)
-    hazards[1].bounds.x = 320;
-    hazards[1].bounds.y = 490;
-    hazards[1].bounds.width = 65;
-    hazards[1].bounds.height = 10;
-    hazards[1].type = HAZARD_ACID;
+        num_plates = 2;
+        // Plate 0
+        plates[0].bounds.x = 130;
+        plates[0].bounds.y = 490;
+        plates[0].bounds.width = 30;
+        plates[0].bounds.height = 10;
+        plates[0].color = 0xFFA500; // Orange
 
-    // Water (kills P2 - Red)
-    hazards[2].bounds.x = 520;
-    hazards[2].bounds.y = 490;
-    hazards[2].bounds.width = 65;
-    hazards[2].bounds.height = 10;
-    hazards[2].type = HAZARD_WATER;
+        // Plate 1
+        plates[1].bounds.x = 385;
+        plates[1].bounds.y = 340;
+        plates[1].bounds.width = 30;
+        plates[1].bounds.height = 10;
+        plates[1].color = 0xFFA500; // Orange
+
+        num_doors = 2;
+        // Door 0
+        doors[0].bounds.x = 270;
+        doors[0].bounds.y = 380;
+        doors[0].bounds.width = 20;
+        doors[0].bounds.height = 120;
+        doors[0].color = 0x8B4513; // SaddleBrown
+        doors[0].trigger_plate_idx = 0;
+
+        // Door 1
+        doors[1].bounds.x = 700;
+        doors[1].bounds.y = 420;
+        doors[1].bounds.width = 20;
+        doors[1].bounds.height = 80;
+        doors[1].color = 0x8B4513; // SaddleBrown
+        doors[1].trigger_plate_idx = 1;
+
+        num_keys = 2;
+        // Key 0 (Yellow key)
+        keys[0].x = 340;
+        keys[0].y = 320;
+        keys[0].radius = 10;
+        keys[0].color = 0xFFFF00; // Yellow
+
+        // Key 1 (Blue key)
+        keys[1].x = 460;
+        keys[1].y = 320;
+        keys[1].radius = 10;
+        keys[1].color = 0x00FFFF; // Cyan
+
+        num_hazards = 3;
+        // Lava
+        hazards[0].bounds.x = 180;
+        hazards[0].bounds.y = 490;
+        hazards[0].bounds.width = 65;
+        hazards[0].bounds.height = 10;
+        hazards[0].type = HAZARD_LAVA;
+
+        // Acid
+        hazards[1].bounds.x = 320;
+        hazards[1].bounds.y = 490;
+        hazards[1].bounds.width = 65;
+        hazards[1].bounds.height = 10;
+        hazards[1].type = HAZARD_ACID;
+
+        // Water
+        hazards[2].bounds.x = 520;
+        hazards[2].bounds.y = 490;
+        hazards[2].bounds.width = 65;
+        hazards[2].bounds.height = 10;
+        hazards[2].type = HAZARD_WATER;
+
+    } else if (level_num == 2) {
+        // Level 2: Double platform / split hazard
+        p1_start_x = 40;
+        p2_start_x = 100;
+
+        // Platform 0
+        levels[3].x = 200;
+        levels[3].y = 380;
+        levels[3].width = 150;
+        levels[3].height = 30;
+
+        // Platform 1
+        levels[4].x = 450;
+        levels[4].y = 380;
+        levels[4].width = 150;
+        levels[4].height = 30;
+        num_levels = 5;
+
+        num_plates = 2;
+        // Plate 0
+        plates[0].bounds.x = 260;
+        plates[0].bounds.y = 370;
+        plates[0].bounds.width = 30;
+        plates[0].bounds.height = 10;
+        plates[0].color = 0xFFA500; // Orange
+
+        // Plate 1
+        plates[1].bounds.x = 510;
+        plates[1].bounds.y = 370;
+        plates[1].bounds.width = 30;
+        plates[1].bounds.height = 10;
+        plates[1].color = 0xFFA500; // Orange
+
+        num_doors = 2;
+        // Door 0: Blocks center
+        doors[0].bounds.x = 400;
+        doors[0].bounds.y = 380;
+        doors[0].bounds.width = 20;
+        doors[0].bounds.height = 120;
+        doors[0].color = 0x8B4513; // SaddleBrown
+        doors[0].trigger_plate_idx = 0;
+
+        // Door 1: Blocks exit
+        doors[1].bounds.x = 700;
+        doors[1].bounds.y = 420;
+        doors[1].bounds.width = 20;
+        doors[1].bounds.height = 80;
+        doors[1].color = 0x8B4513; // SaddleBrown
+        doors[1].trigger_plate_idx = 1;
+
+        num_keys = 2;
+        // Key 0 (Yellow key)
+        keys[0].x = 220;
+        keys[0].y = 330;
+        keys[0].radius = 10;
+        keys[0].color = 0xFFFF00;
+
+        // Key 1 (Blue key)
+        keys[1].x = 570;
+        keys[1].y = 330;
+        keys[1].radius = 10;
+        keys[1].color = 0x00FFFF;
+
+        num_hazards = 2;
+        // Water
+        hazards[0].bounds.x = 200;
+        hazards[0].bounds.y = 490;
+        hazards[0].bounds.width = 80;
+        hazards[0].bounds.height = 10;
+        hazards[0].type = HAZARD_WATER;
+
+        // Lava
+        hazards[1].bounds.x = 520;
+        hazards[1].bounds.y = 490;
+        hazards[1].bounds.width = 80;
+        hazards[1].bounds.height = 10;
+        hazards[1].type = HAZARD_LAVA;
+
+    } else if (level_num == 3) {
+        // Level 3: Floor is acid parkour
+        p1_start_x = 40;
+        p2_start_x = 80;
+
+        // Platform 0
+        levels[3].x = 100;
+        levels[3].y = 400;
+        levels[3].width = 120;
+        levels[3].height = 30;
+
+        // Platform 1
+        levels[4].x = 300;
+        levels[4].y = 320;
+        levels[4].width = 200;
+        levels[4].height = 30;
+
+        // Platform 2
+        levels[5].x = 580;
+        levels[5].y = 400;
+        levels[5].width = 120;
+        levels[5].height = 30;
+        num_levels = 6;
+
+        num_plates = 1;
+        // Plate 0
+        plates[0].bounds.x = 150;
+        plates[0].bounds.y = 390;
+        plates[0].bounds.width = 30;
+        plates[0].bounds.height = 10;
+        plates[0].color = 0xFFA500; // Orange
+
+        num_doors = 2;
+        // Door 0: Blocks top platform
+        doors[0].bounds.x = 390;
+        doors[0].bounds.y = 100;
+        doors[0].bounds.width = 20;
+        doors[0].bounds.height = 220;
+        doors[0].color = 0x8B4513; // SaddleBrown
+        doors[0].trigger_plate_idx = 0;
+
+        // Door 1: Blocks exit
+        doors[1].bounds.x = 700;
+        doors[1].bounds.y = 420;
+        doors[1].bounds.width = 20;
+        doors[1].bounds.height = 80;
+        doors[1].color = 0x8B4513; // SaddleBrown
+        doors[1].trigger_plate_idx = -1; // Triggered by keys (-1)
+
+        num_keys = 2;
+        // Key 0 (Yellow key)
+        keys[0].x = 350;
+        keys[0].y = 270;
+        keys[0].radius = 10;
+        keys[0].color = 0xFFFF00;
+
+        // Key 1 (Blue key)
+        keys[1].x = 450;
+        keys[1].y = 270;
+        keys[1].radius = 10;
+        keys[1].color = 0x00FFFF;
+
+        num_hazards = 1;
+        // Acid pool covering the entire middle floor!
+        hazards[0].bounds.x = 220;
+        hazards[0].bounds.y = 490;
+        hazards[0].bounds.width = 360;
+        hazards[0].bounds.height = 10;
+        hazards[0].type = HAZARD_ACID;
+    }
+
+    // Call reset to apply spawns and state flags for the loaded level
+    reset_current_level();
 }
 
 void reset_current_level() {
-    p1.x = 40;
+    p1.x = p1_start_x;
     p1.y = 100;
     p1.vx = 0;
     p1.vy = 0;
     p1.dead = false;
 
-    p2.x = 100;
+    p2.x = p2_start_x;
     p2.y = 100;
     p2.vx = 0;
     p2.vy = 0;
@@ -185,11 +394,11 @@ void update_game_state_tick(InputState *in) {
 }
 
 void update_game_state_mouse(struct packet *pp) {
-    if (current_state == STATE_MENU || current_state == STATE_GAME_OVER) {
-        // Update menu cursor coordinates based on packet deltas
-        menu_cursor.x += pp->delta_x;
+    if (current_state == STATE_MENU || current_state == STATE_LEVEL_SELECT || current_state == STATE_GAME_OVER) {
+        // Update menu cursor coordinates based on packet deltas with 1.5x sensitivity
+        menu_cursor.x += (pp->delta_x * 3) / 2;
         // Y delta is positive upwards, graphic screen coordinate is positive downwards
-        menu_cursor.y -= pp->delta_y;
+        menu_cursor.y -= (pp->delta_y * 3) / 2;
 
         // Clamp cursor coordinates to screen boundaries
         if (menu_cursor.x < 0) menu_cursor.x = 0;
@@ -201,19 +410,43 @@ void update_game_state_mouse(struct packet *pp) {
     if (current_state == STATE_MENU) {
         // Check for click actions
         if (pp->lb) {
-            // Check if Play button is clicked
+            // Check if Play button is clicked -> Go to level select
             if (menu_cursor.x >= play_button.x && menu_cursor.x < play_button.x + play_button.width &&
                 menu_cursor.y >= play_button.y && menu_cursor.y < play_button.y + play_button.height) {
                 
-                // Reset player states for a new game
-                reset_current_level();
-                
-                current_state = STATE_GAMEPLAY;
+                current_state = STATE_LEVEL_SELECT;
             }
             // Check if Exit button is clicked
             else if (menu_cursor.x >= exit_button.x && menu_cursor.x < exit_button.x + exit_button.width &&
                      menu_cursor.y >= exit_button.y && menu_cursor.y < exit_button.y + exit_button.height) {
                 game_running = false;
+            }
+        }
+    }
+    else if (current_state == STATE_LEVEL_SELECT) {
+        if (pp->lb) {
+            // Check if Level 1 is clicked
+            if (menu_cursor.x >= level1_button.x && menu_cursor.x < level1_button.x + level1_button.width &&
+                menu_cursor.y >= level1_button.y && menu_cursor.y < level1_button.y + level1_button.height) {
+                load_level(1);
+                current_state = STATE_GAMEPLAY;
+            }
+            // Check if Level 2 is clicked
+            else if (menu_cursor.x >= level2_button.x && menu_cursor.x < level2_button.x + level2_button.width &&
+                     menu_cursor.y >= level2_button.y && menu_cursor.y < level2_button.y + level2_button.height) {
+                load_level(2);
+                current_state = STATE_GAMEPLAY;
+            }
+            // Check if Level 3 is clicked
+            else if (menu_cursor.x >= level3_button.x && menu_cursor.x < level3_button.x + level3_button.width &&
+                     menu_cursor.y >= level3_button.y && menu_cursor.y < level3_button.y + level3_button.height) {
+                load_level(3);
+                current_state = STATE_GAMEPLAY;
+            }
+            // Check if Back is clicked
+            else if (menu_cursor.x >= back_button.x && menu_cursor.x < back_button.x + back_button.width &&
+                     menu_cursor.y >= back_button.y && menu_cursor.y < back_button.y + back_button.height) {
+                current_state = STATE_MENU;
             }
         }
     }
@@ -251,15 +484,51 @@ void draw_current_state() {
             vg_draw_pixel(cx, cy + i, menu_cursor.color);
         }
     } 
+    else if (current_state == STATE_LEVEL_SELECT) {
+        // Draw Level 1 Button
+        bool hover_l1 = (menu_cursor.x >= level1_button.x && menu_cursor.x < level1_button.x + level1_button.width &&
+                         menu_cursor.y >= level1_button.y && menu_cursor.y < level1_button.y + level1_button.height);
+        vg_draw_rectangle(level1_button.x, level1_button.y, level1_button.width, level1_button.height,
+                          hover_l1 ? level1_button.hover_color : level1_button.base_color);
+
+        // Draw Level 2 Button
+        bool hover_l2 = (menu_cursor.x >= level2_button.x && menu_cursor.x < level2_button.x + level2_button.width &&
+                         menu_cursor.y >= level2_button.y && menu_cursor.y < level2_button.y + level2_button.height);
+        vg_draw_rectangle(level2_button.x, level2_button.y, level2_button.width, level2_button.height,
+                          hover_l2 ? level2_button.hover_color : level2_button.base_color);
+
+        // Draw Level 3 Button
+        bool hover_l3 = (menu_cursor.x >= level3_button.x && menu_cursor.x < level3_button.x + level3_button.width &&
+                         menu_cursor.y >= level3_button.y && menu_cursor.y < level3_button.y + level3_button.height);
+        vg_draw_rectangle(level3_button.x, level3_button.y, level3_button.width, level3_button.height,
+                          hover_l3 ? level3_button.hover_color : level3_button.base_color);
+
+        // Draw Back Button
+        bool hover_back = (menu_cursor.x >= back_button.x && menu_cursor.x < back_button.x + back_button.width &&
+                           menu_cursor.y >= back_button.y && menu_cursor.y < back_button.y + back_button.height);
+        vg_draw_rectangle(back_button.x, back_button.y, back_button.width, back_button.height,
+                          hover_back ? back_button.hover_color : back_button.base_color);
+
+        // Draw Custom Crosshair Cursor
+        int cx = menu_cursor.x;
+        int cy = menu_cursor.y;
+        
+        vg_draw_hline(cx - 5, cy, 11, menu_cursor.color);
+        for (int i = -5; i <= 5; i++) {
+            vg_draw_pixel(cx, cy + i, menu_cursor.color);
+        }
+    }
     else if (current_state == STATE_GAMEPLAY) {
         // 1. Draw Visible Platforms
         // levels[0] is the Floor. Green grass top, Brown dirt body
         vg_draw_rectangle(levels[0].x, levels[0].y, levels[0].width, 5, 0x00FF00); // Grass
         vg_draw_rectangle(levels[0].x, levels[0].y + 5, levels[0].width, levels[0].height - 5, 0x5C4033); // Dirt (Brown)
 
-        // levels[1] is the Floating Platform. Green grass top, Grey stone body
-        vg_draw_rectangle(levels[1].x, levels[1].y, levels[1].width, 5, 0x00FF00); // Grass
-        vg_draw_rectangle(levels[1].x, levels[1].y + 5, levels[1].width, levels[1].height - 5, 0x555555); // Stone (Grey)
+        // Draw Floating Platforms: levels[i] where i >= 3
+        for (int i = 3; i < num_levels; i++) {
+            vg_draw_rectangle(levels[i].x, levels[i].y, levels[i].width, 5, 0x00FF00); // Grass
+            vg_draw_rectangle(levels[i].x, levels[i].y + 5, levels[i].width, levels[i].height - 5, 0x555555); // Stone (Grey)
+        }
         
         // 1.5. Draw Hazards (Lava, Water, Acid)
         for (int i = 0; i < num_hazards; i++) {
