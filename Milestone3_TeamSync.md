@@ -20,6 +20,13 @@
   - **Platform rendering and physics collisions are integrated**:
     - The platform AABB blocks (green/brown floor and grey/green floating block) are drawn visually inside `STATE_GAMEPLAY`.
     - Circle-to-AABB collisions are active and fully operational using the colleague's physics module.
+  - **Issues #18 & #19 (Hazards, Puzzle Elements, Level Selection) are 100% COMPLETE (on branch `feature/m3-gameplay-tuning`)**:
+    - **Interactive & Puzzle Elements**: Implemented pressure plates that dynamically unlock corresponding doors, and collectible key pickups (Yellow for P1, Cyan for P2) that must be gathered to unlock the exit door.
+    - **Hazards & Death**: Implemented fatal hazard pools (Lava, Water, Acid) with logic matching each player's element type. Added visual death indicators (players turn dark grey) and a red banner inviting level reset.
+    - **Reset/Retry Mechanism**: Hooked key `R` and main menu transitions to completely reset players, key collections, plates, and doors.
+    - **Level Selection Screen**: Added `STATE_LEVEL_SELECT` with interactive buttons for Levels 1, 2, 3, and a Back button, complete with hover highlight coloring.
+    - **Mouse Delta Sensitivity**: Tuned cursor delta updates with `1.5x` sensitivity multiplier.
+    - **Dynamic Level Layouts & Loading**: Integrated layout configurations for Levels 1, 2, and 3, and updated platform drawing to dynamically render platforms using the array parameters.
 
 ---
 
