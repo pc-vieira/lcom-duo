@@ -17,6 +17,15 @@ static Button exit_button;
 static LevelData current_level;
 static int current_level_number = 1;
 
+static Sprite *sp_fireboy = NULL;
+static Sprite *sp_watergirl = NULL;
+static Sprite *sp_stone = NULL;
+static Sprite *sp_lava = NULL;
+static Sprite *sp_water = NULL;
+static Sprite *sp_acid = NULL;
+static Sprite *sp_exit_door = NULL;
+static Sprite *sp_cursor = NULL;
+
 static void load_level_by_number(int num) {
     char path[128];
     sprintf(path, "level%d.txt", num);
@@ -87,6 +96,53 @@ void init_game_state() {
 
     current_level_number = 1;
     load_level_by_number(current_level_number);
+
+    // Pre-load all sprite assets
+    if (sp_fireboy == NULL) {
+        sp_fireboy = create_sprite(fireboy_xpm);
+        sp_watergirl = create_sprite(watergirl_xpm);
+        sp_stone = create_sprite(stone_tile_xpm);
+        sp_lava = create_sprite(lava_tile_xpm);
+        sp_water = create_sprite(water_tile_xpm);
+        sp_acid = create_sprite(acid_tile_xpm);
+        sp_exit_door = create_sprite(exit_door_xpm);
+        sp_cursor = create_sprite(cursor_xpm);
+    }
+}
+
+void cleanup_game_state() {
+    if (sp_fireboy != NULL) {
+        destroy_sprite(sp_fireboy);
+        sp_fireboy = NULL;
+    }
+    if (sp_watergirl != NULL) {
+        destroy_sprite(sp_watergirl);
+        sp_watergirl = NULL;
+    }
+    if (sp_stone != NULL) {
+        destroy_sprite(sp_stone);
+        sp_stone = NULL;
+    }
+    if (sp_lava != NULL) {
+        destroy_sprite(sp_lava);
+        sp_lava = NULL;
+    }
+    if (sp_water != NULL) {
+        destroy_sprite(sp_water);
+        sp_water = NULL;
+    }
+    if (sp_acid != NULL) {
+        destroy_sprite(sp_acid);
+        sp_acid = NULL;
+    }
+    if (sp_exit_door != NULL) {
+        destroy_sprite(sp_exit_door);
+        sp_exit_door = NULL;
+    }
+    if (sp_cursor != NULL) {
+        destroy_sprite(sp_cursor);
+        sp_cursor = NULL;
+    }
 }
 
 void update_game_state_tick(InputState *in) {
@@ -177,13 +233,8 @@ void draw_current_state() {
                           hover_exit ? exit_button.hover_color : exit_button.base_color);
         text_draw_string(386, 346, "EXIT", 0xFFFFFF);
 
-        // 3. Draw Custom Crosshair Cursor
-        int cx = menu_cursor.x;
-        int cy = menu_cursor.y;
-        vg_draw_hline(cx - 5, cy, 11, menu_cursor.color);
-        for (int i = -5; i <= 5; i++) {
-            vg_draw_pixel(cx, cy + i, menu_cursor.color);
-        }
+        // 3. Draw Custom Cursor
+        vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     } 
     else if (current_state == STATE_GAMEPLAY) {
         // 1. Draw Visible Platforms
@@ -194,16 +245,16 @@ void draw_current_state() {
             if (plat->x < 0 || plat->x >= SCREEN_WIDTH) continue;
 
             uint8_t type = current_level.platform_types[i];
-            const char **tile_xpm;
-            if (type == TILE_LAVA) tile_xpm = lava_tile_xpm;
-            else if (type == TILE_WATER) tile_xpm = water_tile_xpm;
-            else if (type == TILE_ACID) tile_xpm = acid_tile_xpm;
-            else tile_xpm = stone_tile_xpm;
+            Sprite *tile_sprite;
+            if (type == TILE_LAVA) tile_sprite = sp_lava;
+            else if (type == TILE_WATER) tile_sprite = sp_water;
+            else if (type == TILE_ACID) tile_sprite = sp_acid;
+            else tile_sprite = sp_stone;
 
-            // Tile the 16x16 XPM inside the platform width and height
+            // Tile the 16x16 Sprite inside the platform width and height
             for (int y = plat->y; y < plat->y + plat->height; y += 16) {
                 for (int x = plat->x; x < plat->x + plat->width; x += 16) {
-                    vg_draw_xpm_direct(tile_xpm, x, y);
+                    vg_draw_sprite(tile_sprite, x, y);
                 }
             }
         }
@@ -211,13 +262,13 @@ void draw_current_state() {
         // 2. Draw Exit Zone (door)
         for (int y = current_level.exit_y; y < current_level.exit_y + current_level.exit_height; y += 16) {
             for (int x = current_level.exit_x; x < current_level.exit_x + current_level.exit_width; x += 16) {
-                vg_draw_xpm_direct(exit_door_xpm, x, y);
+                vg_draw_sprite(sp_exit_door, x, y);
             }
         }
 
         // 3. Draw Players (Scaled by 2)
-        vg_draw_xpm_scaled(fireboy_xpm, p1.x - 16, p1.y - 16, 2);
-        vg_draw_xpm_scaled(watergirl_xpm, p2.x - 16, p2.y - 16, 2);
+        vg_draw_sprite_scaled(sp_fireboy, p1.x - 16, p1.y - 16, 2);
+        vg_draw_sprite_scaled(sp_watergirl, p2.x - 16, p2.y - 16, 2);
     } 
     else if (current_state == STATE_GAME_OVER) {
         // Draw Game Over Screen (Gray container box)
@@ -231,13 +282,8 @@ void draw_current_state() {
         vg_draw_rectangle(350, 270, 100, 60, hover_victory ? 0xFFD700 : 0xD4AF37);
         text_draw_string(386, 296, "MENU", 0x000000);
 
-        // Draw crosshair cursor in game over screen
-        int cx = menu_cursor.x;
-        int cy = menu_cursor.y;
-        vg_draw_hline(cx - 5, cy, 11, menu_cursor.color);
-        for (int i = -5; i <= 5; i++) {
-            vg_draw_pixel(cx, cy + i, menu_cursor.color);
-        }
+        // Draw Custom Cursor in game over screen
+        vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     }
 }
 

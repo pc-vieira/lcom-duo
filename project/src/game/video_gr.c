@@ -74,3 +74,65 @@ int vg_draw_xpm_scaled(const char *xpm[], uint16_t x, uint16_t y, uint8_t scale)
     return 0;
 }
 
+Sprite *create_sprite(const char *xpm[]) {
+    Sprite *sprite = malloc(sizeof(Sprite));
+    if (sprite == NULL) return NULL;
+    
+    xpm_image_t img;
+    uint8_t *map = xpm_load((xpm_map_t)xpm, XPM_8_8_8_8, &img);
+    if (map == NULL) {
+        free(sprite);
+        return NULL;
+    }
+    
+    sprite->map = (uint32_t *)map;
+    sprite->width = img.width;
+    sprite->height = img.height;
+    return sprite;
+}
+
+void destroy_sprite(Sprite *sprite) {
+    if (sprite != NULL) {
+        if (sprite->map != NULL) {
+            free(sprite->map);
+        }
+        free(sprite);
+    }
+}
+
+int vg_draw_sprite(Sprite *sprite, uint16_t x, uint16_t y) {
+    if (sprite == NULL || sprite->map == NULL) return 1;
+
+    uint32_t trans_color = xpm_transparency_color(XPM_8_8_8_8);
+
+    for (int i = 0; i < sprite->height; i++) {
+        for (int j = 0; j < sprite->width; j++) {
+            uint32_t color = sprite->map[i * sprite->width + j];
+            if (color != trans_color) {
+                vg_draw_pixel(x + j, y + i, color);
+            }
+        }
+    }
+    return 0;
+}
+
+int vg_draw_sprite_scaled(Sprite *sprite, uint16_t x, uint16_t y, uint8_t scale) {
+    if (sprite == NULL || sprite->map == NULL) return 1;
+
+    uint32_t trans_color = xpm_transparency_color(XPM_8_8_8_8);
+
+    for (int i = 0; i < sprite->height; i++) {
+        for (int j = 0; j < sprite->width; j++) {
+            uint32_t color = sprite->map[i * sprite->width + j];
+            if (color != trans_color) {
+                for (int dy = 0; dy < scale; dy++) {
+                    for (int dx = 0; dx < scale; dx++) {
+                        vg_draw_pixel(x + j * scale + dx, y + i * scale + dy, color);
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+

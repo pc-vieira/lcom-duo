@@ -3,6 +3,12 @@
 
 #include <stdint.h>
 
+typedef struct {
+    uint32_t *map;
+    int width;
+    int height;
+} Sprite;
+
 /**
  * @brief Draws a filled circle using the Midpoint Circle Algorithm
  * 
@@ -34,5 +40,10 @@ int vg_draw_xpm_direct(const char *xpm[], uint16_t x, uint16_t y);
  * @return 0 upon success, non-zero otherwise
  */
 int vg_draw_xpm_scaled(const char *xpm[], uint16_t x, uint16_t y, uint8_t scale);
+
+Sprite *create_sprite(const char *xpm[]);
+void destroy_sprite(Sprite *sprite);
+int vg_draw_sprite(Sprite *sprite, uint16_t x, uint16_t y);
+int vg_draw_sprite_scaled(Sprite *sprite, uint16_t x, uint16_t y, uint8_t scale);
 
 #endif /* _LCOM_GAME_VIDEO_GR_H_ */

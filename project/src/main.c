@@ -160,7 +160,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
   kbd_unsubscribe_int();
   mouse_unsubscribe_int();
 
-  // 4. Always restore text mode and free buffer
+  // 4. Always restore text mode, free sprites and double buffer
+  cleanup_game_state();
   vg_exit();
   free_double_buffer();
 
