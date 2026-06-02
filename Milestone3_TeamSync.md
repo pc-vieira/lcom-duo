@@ -23,7 +23,9 @@
   - **Issue #16 (XPM Assets & Text Renderer) and Issue #17 (Dynamic Map Loader) are 100% COMPLETE**:
     - Imported XPM sprites for characters (Fireboy & Watergirl) and tiles for level blocks (Stone, Lava, Water, Acid), exit doors, and cursors.
     - Implemented a 6x8 bitmap font text renderer supporting A-Z, 0-9, and punctuation for buttons and menu screens.
-    - Built a level parser that reads text configuration files (`level1.txt`, `level2.txt`, etc.) to dynamically load spawn locations, platform coordinates, hazard types, and exit portals.
+    - Built an advanced level parser that reads configuration files (`level1.txt`, `level2.txt`, `level3.txt`) to dynamically load spawn locations, platform coordinates, and all interactive entities (hazards, keys, doors, and plates).
+    - Integrated absolute path resolution (`/home/lcom/labs/project/`) to support file loading inside MINIX 3 system services, and replaced hardcoded win checks with dynamic circle-to-AABB overlap validation.
+    - Added a second pressure plate to the right platform of Level 3 and updated the physics engine with logical OR gate support so either plate keeps the gate open for co-op crossings.
   - **Issues #18 & #19 (Hazards, Puzzle Elements, Level Selection) are 100% COMPLETE**:
     - **Interactive & Puzzle Elements**: Implemented pressure plates that dynamically unlock corresponding doors, and collectible key pickups (Yellow for P1, Cyan for P2) that must be gathered to unlock the exit door.
     - **Hazards & Death**: Implemented fatal hazard pools (Lava, Water, Acid) with logic matching each player's element type. Added visual death indicators (players turn dark grey) and a red banner inviting level reset.
