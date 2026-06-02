@@ -13,6 +13,7 @@ typedef enum {
     STATE_MENU,
     STATE_LEVEL_SELECT,
     STATE_GAMEPLAY,
+    STATE_LEVEL_COMPLETE,
     STATE_GAME_OVER
 } GameState;
 

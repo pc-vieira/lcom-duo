@@ -17,6 +17,8 @@ static Button level1_button;
 static Button level2_button;
 static Button level3_button;
 static Button back_button;
+static Button next_level_button;
+static Button lc_menu_button;
 static int selected_level = 1;
 
 static AABB levels[10];
@@ -109,6 +111,21 @@ void init_game_state() {
     back_button.height = 60;
     back_button.base_color = 0x880000;  // Dark Red
     back_button.hover_color = 0xFF0000; // Bright Red
+
+    // Level Complete Buttons
+    next_level_button.x = SCREEN_WIDTH / 2 - 190;
+    next_level_button.y = 300;
+    next_level_button.width = 170;
+    next_level_button.height = 50;
+    next_level_button.base_color = 0x008800;  // Dark Green
+    next_level_button.hover_color = 0x00FF00; // Bright Green
+
+    lc_menu_button.x = SCREEN_WIDTH / 2 + 20;
+    lc_menu_button.y = 300;
+    lc_menu_button.width = 170;
+    lc_menu_button.height = 50;
+    lc_menu_button.base_color = 0x880000;  // Dark Red
+    lc_menu_button.hover_color = 0xFF0000; // Bright Red
 
     p1.radius = 30;
     p1.color = 0x0000FF; // Blue
@@ -445,15 +462,29 @@ void update_game_state_tick(InputState *in) {
                        hazards, num_hazards, 
                        in);
 
-        // Win/Level Complete condition: both players reach the exit zone (right edge)
-        if (p1.x + p1.radius >= 770 && p2.x + p2.radius >= 770) {
-            current_state = STATE_GAME_OVER;
+        // Win/Level Complete condition: both players reach the exit zone, not dead, and all keys collected
+        if (!p1.dead && !p2.dead && p1.x + p1.radius >= 770 && p2.x + p2.radius >= 770) {
+            bool all_keys_collected = true;
+            for (int i = 0; i < num_keys; i++) {
+                if (!keys[i].collected) {
+                    all_keys_collected = false;
+                    break;
+                }
+            }
+
+            if (all_keys_collected) {
+                if (selected_level < 3) {
+                    current_state = STATE_LEVEL_COMPLETE;
+                } else {
+                    current_state = STATE_GAME_OVER;
+                }
+            }
         }
     }
 }
 
 void update_game_state_mouse(struct packet *pp) {
-    if (current_state == STATE_MENU || current_state == STATE_LEVEL_SELECT || current_state == STATE_GAME_OVER) {
+    if (current_state == STATE_MENU || current_state == STATE_LEVEL_SELECT || current_state == STATE_GAME_OVER || current_state == STATE_LEVEL_COMPLETE) {
         // Update menu cursor coordinates based on packet deltas with 1.5x sensitivity
         menu_cursor.x += (pp->delta_x * 3) / 2;
         // Y delta is positive upwards, graphic screen coordinate is positive downwards
@@ -514,6 +545,24 @@ void update_game_state_mouse(struct packet *pp) {
         if (pp->lb) {
             if (menu_cursor.x >= 350 && menu_cursor.x < 450 &&
                 menu_cursor.y >= 270 && menu_cursor.y < 330) {
+                current_state = STATE_MENU;
+            }
+        }
+    }
+    else if (current_state == STATE_LEVEL_COMPLETE) {
+        if (pp->lb) {
+            // Next Level Button
+            if (selected_level < 3 &&
+                menu_cursor.x >= next_level_button.x && menu_cursor.x < next_level_button.x + next_level_button.width &&
+                menu_cursor.y >= next_level_button.y && menu_cursor.y < next_level_button.y + next_level_button.height) {
+                
+                load_level(selected_level + 1);
+                current_state = STATE_GAMEPLAY;
+            }
+            // Main Menu Button
+            else if (menu_cursor.x >= lc_menu_button.x && menu_cursor.x < lc_menu_button.x + lc_menu_button.width &&
+                     menu_cursor.y >= lc_menu_button.y && menu_cursor.y < lc_menu_button.y + lc_menu_button.height) {
+                
                 current_state = STATE_MENU;
             }
         }
@@ -639,6 +688,7 @@ void draw_current_state() {
         // 4. Draw Death Banner if any player died
         if (p1.dead || p2.dead) {
             vg_draw_rectangle(0, 0, SCREEN_WIDTH, 40, 0xFF0000);
+            text_draw_string(307, 16, "PLAYER DIED! PRESS 'R' TO RETRY", 0xFFFFFF);
         }
     } 
     else if (current_state == STATE_GAME_OVER) {
@@ -654,6 +704,29 @@ void draw_current_state() {
         text_draw_string(386, 296, "MENU", 0x000000);
 
         // Draw Custom Cursor in game over screen
+        vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
+    }
+    else if (current_state == STATE_LEVEL_COMPLETE) {
+        // Draw Level Complete Screen (Gray container box)
+        vg_draw_rectangle(180, 150, 440, 300, 0x333333); // Container Box
+
+        text_draw_string(352, 200, "LEVEL COMPLETED!", 0x00FF00);
+
+        // Next Level Button
+        bool hover_next = (menu_cursor.x >= next_level_button.x && menu_cursor.x < next_level_button.x + next_level_button.width &&
+                           menu_cursor.y >= next_level_button.y && menu_cursor.y < next_level_button.y + next_level_button.height);
+        vg_draw_rectangle(next_level_button.x, next_level_button.y, next_level_button.width, next_level_button.height,
+                          hover_next ? next_level_button.hover_color : next_level_button.base_color);
+        text_draw_string(265, 321, "NEXT LEVEL", 0xFFFFFF);
+
+        // Main Menu Button
+        bool hover_menu = (menu_cursor.x >= lc_menu_button.x && menu_cursor.x < lc_menu_button.x + lc_menu_button.width &&
+                           menu_cursor.y >= lc_menu_button.y && menu_cursor.y < lc_menu_button.y + lc_menu_button.height);
+        vg_draw_rectangle(lc_menu_button.x, lc_menu_button.y, lc_menu_button.width, lc_menu_button.height,
+                          hover_menu ? lc_menu_button.hover_color : lc_menu_button.base_color);
+        text_draw_string(478, 321, "MAIN MENU", 0xFFFFFF);
+
+        // Draw Custom Cursor
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     }
 }
