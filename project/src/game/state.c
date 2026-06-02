@@ -19,6 +19,9 @@ static Button level3_button;
 static Button back_button;
 static Button next_level_button;
 static Button lc_menu_button;
+static Button pause_resume_button;
+static Button pause_restart_button;
+static Button pause_menu_button;
 static int selected_level = 1;
 
 static AABB levels[10];
@@ -126,6 +129,28 @@ void init_game_state() {
     lc_menu_button.height = 50;
     lc_menu_button.base_color = 0x880000;  // Dark Red
     lc_menu_button.hover_color = 0xFF0000; // Bright Red
+
+    // Pause Buttons
+    pause_resume_button.x = SCREEN_WIDTH / 2 - 100;
+    pause_resume_button.y = 210;
+    pause_resume_button.width = 200;
+    pause_resume_button.height = 45;
+    pause_resume_button.base_color = 0x008800;  // Dark Green
+    pause_resume_button.hover_color = 0x00FF00; // Bright Green
+
+    pause_restart_button.x = SCREEN_WIDTH / 2 - 100;
+    pause_restart_button.y = 275;
+    pause_restart_button.width = 200;
+    pause_restart_button.height = 45;
+    pause_restart_button.base_color = 0x006688;  // Dark Cyan/Blue
+    pause_restart_button.hover_color = 0x00B3E6; // Bright Cyan/Blue
+
+    pause_menu_button.x = SCREEN_WIDTH / 2 - 100;
+    pause_menu_button.y = 340;
+    pause_menu_button.width = 200;
+    pause_menu_button.height = 45;
+    pause_menu_button.base_color = 0x880000;  // Dark Red
+    pause_menu_button.hover_color = 0xFF0000; // Bright Red
 
     p1.radius = 30;
     p1.color = 0x0000FF; // Blue
@@ -355,8 +380,8 @@ void load_level(int level_num) {
 
     } else if (level_num == 3) {
         // Level 3: Floor is acid parkour
-        p1_start_x = 40;
-        p2_start_x = 80;
+        p1_start_x = 35;
+        p2_start_x = 65;
 
         // Platform 0
         levels[3].x = 100;
@@ -484,7 +509,7 @@ void update_game_state_tick(InputState *in) {
 }
 
 void update_game_state_mouse(struct packet *pp) {
-    if (current_state == STATE_MENU || current_state == STATE_LEVEL_SELECT || current_state == STATE_GAME_OVER || current_state == STATE_LEVEL_COMPLETE) {
+    if (current_state == STATE_MENU || current_state == STATE_LEVEL_SELECT || current_state == STATE_GAME_OVER || current_state == STATE_LEVEL_COMPLETE || current_state == STATE_PAUSE) {
         // Update menu cursor coordinates based on packet deltas with 1.5x sensitivity
         menu_cursor.x += (pp->delta_x * 3) / 2;
         // Y delta is positive upwards, graphic screen coordinate is positive downwards
@@ -567,6 +592,29 @@ void update_game_state_mouse(struct packet *pp) {
             }
         }
     }
+    else if (current_state == STATE_PAUSE) {
+        if (pp->lb) {
+            // 1. Resume Button
+            if (menu_cursor.x >= pause_resume_button.x && menu_cursor.x < pause_resume_button.x + pause_resume_button.width &&
+                menu_cursor.y >= pause_resume_button.y && menu_cursor.y < pause_resume_button.y + pause_resume_button.height) {
+                
+                current_state = STATE_GAMEPLAY;
+            }
+            // 2. Restart Button
+            else if (menu_cursor.x >= pause_restart_button.x && menu_cursor.x < pause_restart_button.x + pause_restart_button.width &&
+                     menu_cursor.y >= pause_restart_button.y && menu_cursor.y < pause_restart_button.y + pause_restart_button.height) {
+                
+                reset_current_level();
+                current_state = STATE_GAMEPLAY;
+            }
+            // 3. Main Menu Button
+            else if (menu_cursor.x >= pause_menu_button.x && menu_cursor.x < pause_menu_button.x + pause_menu_button.width &&
+                     menu_cursor.y >= pause_menu_button.y && menu_cursor.y < pause_menu_button.y + pause_menu_button.height) {
+                
+                current_state = STATE_MENU;
+            }
+        }
+    }
 }
 
 void draw_current_state() {
@@ -625,7 +673,7 @@ void draw_current_state() {
             vg_draw_pixel(cx, cy + i, menu_cursor.color);
         }
     }
-    else if (current_state == STATE_GAMEPLAY) {
+    else if (current_state == STATE_GAMEPLAY || current_state == STATE_PAUSE) {
         // 1. Draw Floor (levels[0])
         for (int y = levels[0].y; y < levels[0].y + levels[0].height; y += 16) {
             for (int x = levels[0].x; x < levels[0].x + levels[0].width; x += 16) {
@@ -689,6 +737,38 @@ void draw_current_state() {
         if (p1.dead || p2.dead) {
             vg_draw_rectangle(0, 0, SCREEN_WIDTH, 40, 0xFF0000);
             text_draw_string(307, 16, "PLAYER DIED! PRESS 'R' TO RETRY", 0xFFFFFF);
+        }
+
+        // Draw Pause Menu overlay if game is paused
+        if (current_state == STATE_PAUSE) {
+            // Draw Pause Box (Dark Gray container box)
+            vg_draw_rectangle(250, 150, 300, 300, 0x222222);
+
+            text_draw_string(367, 175, "GAME PAUSED", 0x00FFFF); // Centered cyan title
+
+            // 1. Resume Button
+            bool hover_resume = (menu_cursor.x >= pause_resume_button.x && menu_cursor.x < pause_resume_button.x + pause_resume_button.width &&
+                                 menu_cursor.y >= pause_resume_button.y && menu_cursor.y < pause_resume_button.y + pause_resume_button.height);
+            vg_draw_rectangle(pause_resume_button.x, pause_resume_button.y, pause_resume_button.width, pause_resume_button.height,
+                              hover_resume ? pause_resume_button.hover_color : pause_resume_button.base_color);
+            text_draw_string(382, pause_resume_button.y + 18, "RESUME", 0xFFFFFF);
+
+            // 2. Restart Button
+            bool hover_restart = (menu_cursor.x >= pause_restart_button.x && menu_cursor.x < pause_restart_button.x + pause_restart_button.width &&
+                                  menu_cursor.y >= pause_restart_button.y && menu_cursor.y < pause_restart_button.y + pause_restart_button.height);
+            vg_draw_rectangle(pause_restart_button.x, pause_restart_button.y, pause_restart_button.width, pause_restart_button.height,
+                              hover_restart ? pause_restart_button.hover_color : pause_restart_button.base_color);
+            text_draw_string(379, pause_restart_button.y + 18, "RESTART", 0xFFFFFF);
+
+            // 3. Main Menu Button
+            bool hover_menu = (menu_cursor.x >= pause_menu_button.x && menu_cursor.x < pause_menu_button.x + pause_menu_button.width &&
+                               menu_cursor.y >= pause_menu_button.y && menu_cursor.y < pause_menu_button.y + pause_menu_button.height);
+            vg_draw_rectangle(pause_menu_button.x, pause_menu_button.y, pause_menu_button.width, pause_menu_button.height,
+                              hover_menu ? pause_menu_button.hover_color : pause_menu_button.base_color);
+            text_draw_string(373, pause_menu_button.y + 18, "MAIN MENU", 0xFFFFFF);
+
+            // Draw Custom Cursor on top of pause overlay
+            vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
         }
     } 
     else if (current_state == STATE_GAME_OVER) {

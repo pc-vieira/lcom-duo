@@ -29,8 +29,16 @@
     - **Hazards & Death**: Implemented fatal hazard pools (Lava, Water, Acid) with logic matching each player's element type. Added visual death indicators (players turn dark grey) and a red banner inviting level reset.
     - **Reset/Retry Mechanism**: Hooked key `R` and main menu transitions to completely reset players, key collections, plates, and doors.
     - **Level Selection Screen**: Added `STATE_LEVEL_SELECT` with interactive buttons for Levels 1, 2, 3, and a Back button, complete with hover highlight coloring.
-    - **Mouse Delta Sensitivity**: Tuned cursor delta updates with `1.5x` sensitivity multiplier.
     - **Dynamic Level Layouts & Loading**: Integrated layout configurations for Levels 1, 2, and 3, and updated platform drawing to dynamically render platforms using the array parameters.
+  - **Issue #23 (Level Transition & Reset) is 100% COMPLETE**:
+    - Implemented a "Level Complete" transition screen (`STATE_LEVEL_COMPLETE`) with interactive overlay buttons ("NEXT LEVEL" and "MAIN MENU") to control progression.
+    - Added verification checks to prevent level transition if players are dead or if any level keys remain uncollected.
+    - Updated the death banner to render a white text prompt (`"PLAYER DIED! PRESS 'R' TO RETRY"`) inside the red background overlay.
+  - **Issue #26 (Pause Menu & Spawning Fixes) is 100% COMPLETE**:
+    - Implemented a pause overlay screen (`STATE_PAUSE`) containing three interactive buttons ("RESUME", "RESTART", and "MAIN MENU") with hover highlighting.
+    - Configured the keyboard `ESC` key break code to toggle between gameplay and pause modes, halting physical updates.
+    - Integrated mouse packet updates to support cursor tracking and click selections on the pause panel.
+    - Optimized player spawning coordinates on Level 3 (`p1_start_x=35`, `p2_start_x=65`) to eliminate Platform 0 collision overlaps on respawn/load.
 
 ---
 

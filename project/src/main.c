@@ -111,7 +111,11 @@ int(proj_main_loop)(int argc, char *argv[]) {
             }
 
             if (full_scancode == 0x81) { // ESC break code
-              if (get_current_state() == STATE_MENU) {
+              if (get_current_state() == STATE_GAMEPLAY) {
+                set_current_state(STATE_PAUSE);
+              } else if (get_current_state() == STATE_PAUSE) {
+                set_current_state(STATE_GAMEPLAY);
+              } else if (get_current_state() == STATE_MENU) {
                 running = false;
               } else {
                 set_current_state(STATE_MENU);
@@ -132,7 +136,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
               struct packet pp;
               mouse_parse_packet(mouse_bytes, &pp);
               
-              if (get_current_state() == STATE_MENU || get_current_state() == STATE_LEVEL_SELECT || get_current_state() == STATE_GAME_OVER || get_current_state() == STATE_LEVEL_COMPLETE) {
+              if (get_current_state() == STATE_MENU || get_current_state() == STATE_LEVEL_SELECT || get_current_state() == STATE_GAME_OVER || get_current_state() == STATE_LEVEL_COMPLETE || get_current_state() == STATE_PAUSE) {
                 update_game_state_mouse(&pp);
               } else if (get_current_state() == STATE_GAMEPLAY) {
                 update_mouse_controls(&input, &pp);
