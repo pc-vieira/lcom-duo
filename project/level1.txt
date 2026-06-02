@@ -1,19 +1,41 @@
-# Level 1 - Tutorial simples
-# Formato: P x y largura altura  -> plataforma
-#          SPAWN1 x y            -> spawn Jogador 1
-#          SPAWN2 x y            -> spawn Jogador 2
-#          EXIT x y largura altura -> porta de saida
+# Level 1 - Tutorial e Puzzle simples
+# Formato: 
+#   P x y w h                  -> plataforma solida
+#   LAVA x y w h               -> perigo Lava
+#   WATER x y w h              -> perigo Agua
+#   ACID x y w h               -> perigo Acido
+#   KEY x y radius color_hex   -> chave colecionavel
+#   PLATE x y w h color_hex    -> placa de pressao
+#   DOOR x y w h color_hex trigger_plate_idx -> porta bloqueadora
+#   SPAWN1 x y                 -> spawn do Fireboy
+#   SPAWN2 x y                 -> spawn da Watergirl
+#   EXIT x y w h               -> zona de saida
 
-SPAWN1 100 400
-SPAWN2 600 400
-EXIT 750 420 30 80
+SPAWN1 40 400
+SPAWN2 100 400
+EXIT 768 420 32 80
 
-# Chao principal
+# Chao e paredes invisiveis
 P 0 500 800 100
-
-# Paredes invisiveis
 P -50 0 50 600
 P 800 0 50 600
 
 # Plataforma flutuante central
-P 300 350 200 32
+P 300 350 200 50
+
+# Placas de Pressao
+PLATE 130 490 30 10 0xFFA500
+PLATE 385 340 30 10 0xFFA500
+
+# Portas
+DOOR 270 380 20 120 0x8B4513 0
+DOOR 700 420 20 80 0x8B4513 1
+
+# Chaves
+KEY 340 320 10 0xFFFF00
+KEY 460 320 10 0x00FFFF
+
+# Perigos (Lava, Acido, Agua)
+LAVA 180 490 65 10
+ACID 320 490 65 10
+WATER 520 490 65 10

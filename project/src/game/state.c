@@ -24,7 +24,7 @@ static Button pause_restart_button;
 static Button pause_menu_button;
 static int selected_level = 1;
 
-static AABB levels[10];
+static AABB levels[MAX_AABBS];
 static int num_levels = 4;
 
 static PressurePlate plates[5];
@@ -36,11 +36,17 @@ static int num_doors = 2;
 static Key keys[5];
 static int num_keys = 2;
 
-static Hazard hazards[5];
+static Hazard hazards[10];
 static int num_hazards = 3;
 
 static int p1_start_x = 40;
+static int p1_start_y = 100;
 static int p2_start_x = 100;
+static int p2_start_y = 100;
+static int exit_x = 768;
+static int exit_y = 420;
+static int exit_width = 32;
+static int exit_height = 80;
 
 static Sprite *sp_fireboy = NULL;
 static Sprite *sp_watergirl = NULL;
@@ -202,252 +208,55 @@ void cleanup_game_state() {
 void load_level(int level_num) {
     selected_level = level_num;
 
-    // Reset base static walls/bounds for all levels
-    // Floor
-    levels[0].x = 0;
-    levels[0].y = 500;
-    levels[0].width = 800;
-    levels[0].height = 100;
-
-    // Left invisible Wall
-    levels[1].x = -50;
-    levels[1].y = 0;
-    levels[1].width = 50;
-    levels[1].height = 600;
-
-    // Right invisible Wall
-    levels[2].x = 800;
-    levels[2].y = 0;
-    levels[2].width = 50;
-    levels[2].height = 600;
-
-    if (level_num == 1) {
-        // Level 1: The original cooperative layout
-        p1_start_x = 40;
-        p2_start_x = 100;
-
-        // Platform 0
-        levels[3].x = 300;
-        levels[3].y = 350;
-        levels[3].width = 200;
-        levels[3].height = 50;
-        num_levels = 4;
-
-        num_plates = 2;
-        // Plate 0
-        plates[0].bounds.x = 130;
-        plates[0].bounds.y = 490;
-        plates[0].bounds.width = 30;
-        plates[0].bounds.height = 10;
-        plates[0].color = 0xFFA500; // Orange
-
-        // Plate 1
-        plates[1].bounds.x = 385;
-        plates[1].bounds.y = 340;
-        plates[1].bounds.width = 30;
-        plates[1].bounds.height = 10;
-        plates[1].color = 0xFFA500; // Orange
-
-        num_doors = 2;
-        // Door 0
-        doors[0].bounds.x = 270;
-        doors[0].bounds.y = 380;
-        doors[0].bounds.width = 20;
-        doors[0].bounds.height = 120;
-        doors[0].color = 0x8B4513; // SaddleBrown
-        doors[0].trigger_plate_idx = 0;
-
-        // Door 1
-        doors[1].bounds.x = 700;
-        doors[1].bounds.y = 420;
-        doors[1].bounds.width = 20;
-        doors[1].bounds.height = 80;
-        doors[1].color = 0x8B4513; // SaddleBrown
-        doors[1].trigger_plate_idx = 1;
-
-        num_keys = 2;
-        // Key 0 (Yellow key)
-        keys[0].x = 340;
-        keys[0].y = 320;
-        keys[0].radius = 10;
-        keys[0].color = 0xFFFF00; // Yellow
-
-        // Key 1 (Blue key)
-        keys[1].x = 460;
-        keys[1].y = 320;
-        keys[1].radius = 10;
-        keys[1].color = 0x00FFFF; // Cyan
-
-        num_hazards = 3;
-        // Lava
-        hazards[0].bounds.x = 180;
-        hazards[0].bounds.y = 490;
-        hazards[0].bounds.width = 65;
-        hazards[0].bounds.height = 10;
-        hazards[0].type = HAZARD_LAVA;
-
-        // Acid
-        hazards[1].bounds.x = 320;
-        hazards[1].bounds.y = 490;
-        hazards[1].bounds.width = 65;
-        hazards[1].bounds.height = 10;
-        hazards[1].type = HAZARD_ACID;
-
-        // Water
-        hazards[2].bounds.x = 520;
-        hazards[2].bounds.y = 490;
-        hazards[2].bounds.width = 65;
-        hazards[2].bounds.height = 10;
-        hazards[2].type = HAZARD_WATER;
-
-    } else if (level_num == 2) {
-        // Level 2: Double platform / split hazard
-        p1_start_x = 40;
-        p2_start_x = 100;
-
-        // Platform 0
-        levels[3].x = 200;
-        levels[3].y = 380;
-        levels[3].width = 150;
-        levels[3].height = 30;
-
-        // Platform 1
-        levels[4].x = 450;
-        levels[4].y = 380;
-        levels[4].width = 150;
-        levels[4].height = 30;
-        num_levels = 5;
-
-        num_plates = 2;
-        // Plate 0
-        plates[0].bounds.x = 260;
-        plates[0].bounds.y = 370;
-        plates[0].bounds.width = 30;
-        plates[0].bounds.height = 10;
-        plates[0].color = 0xFFA500; // Orange
-
-        // Plate 1
-        plates[1].bounds.x = 510;
-        plates[1].bounds.y = 370;
-        plates[1].bounds.width = 30;
-        plates[1].bounds.height = 10;
-        plates[1].color = 0xFFA500; // Orange
-
-        num_doors = 2;
-        // Door 0: Blocks center
-        doors[0].bounds.x = 400;
-        doors[0].bounds.y = 380;
-        doors[0].bounds.width = 20;
-        doors[0].bounds.height = 120;
-        doors[0].color = 0x8B4513; // SaddleBrown
-        doors[0].trigger_plate_idx = 0;
-
-        // Door 1: Blocks exit
-        doors[1].bounds.x = 700;
-        doors[1].bounds.y = 420;
-        doors[1].bounds.width = 20;
-        doors[1].bounds.height = 80;
-        doors[1].color = 0x8B4513; // SaddleBrown
-        doors[1].trigger_plate_idx = 1;
-
-        num_keys = 2;
-        // Key 0 (Yellow key)
-        keys[0].x = 220;
-        keys[0].y = 330;
-        keys[0].radius = 10;
-        keys[0].color = 0xFFFF00;
-
-        // Key 1 (Blue key)
-        keys[1].x = 570;
-        keys[1].y = 330;
-        keys[1].radius = 10;
-        keys[1].color = 0x00FFFF;
-
-        num_hazards = 2;
-        // Water
-        hazards[0].bounds.x = 200;
-        hazards[0].bounds.y = 490;
-        hazards[0].bounds.width = 80;
-        hazards[0].bounds.height = 10;
-        hazards[0].type = HAZARD_WATER;
-
-        // Lava
-        hazards[1].bounds.x = 520;
-        hazards[1].bounds.y = 490;
-        hazards[1].bounds.width = 80;
-        hazards[1].bounds.height = 10;
-        hazards[1].type = HAZARD_LAVA;
-
-    } else if (level_num == 3) {
-        // Level 3: Floor is acid parkour
-        p1_start_x = 35;
-        p2_start_x = 65;
-
-        // Platform 0
-        levels[3].x = 100;
-        levels[3].y = 400;
-        levels[3].width = 120;
-        levels[3].height = 30;
-
-        // Platform 1
-        levels[4].x = 300;
-        levels[4].y = 320;
-        levels[4].width = 200;
-        levels[4].height = 30;
-
-        // Platform 2
-        levels[5].x = 580;
-        levels[5].y = 400;
-        levels[5].width = 120;
-        levels[5].height = 30;
-        num_levels = 6;
-
-        num_plates = 1;
-        // Plate 0
-        plates[0].bounds.x = 150;
-        plates[0].bounds.y = 390;
-        plates[0].bounds.width = 30;
-        plates[0].bounds.height = 10;
-        plates[0].color = 0xFFA500; // Orange
-
-        num_doors = 2;
-        // Door 0: Blocks top platform
-        doors[0].bounds.x = 390;
-        doors[0].bounds.y = 100;
-        doors[0].bounds.width = 20;
-        doors[0].bounds.height = 220;
-        doors[0].color = 0x8B4513; // SaddleBrown
-        doors[0].trigger_plate_idx = 0;
-
-        // Door 1: Blocks exit
-        doors[1].bounds.x = 700;
-        doors[1].bounds.y = 420;
-        doors[1].bounds.width = 20;
-        doors[1].bounds.height = 80;
-        doors[1].color = 0x8B4513; // SaddleBrown
-        doors[1].trigger_plate_idx = -1; // Triggered by keys (-1)
-
-        num_keys = 2;
-        // Key 0 (Yellow key)
-        keys[0].x = 350;
-        keys[0].y = 270;
-        keys[0].radius = 10;
-        keys[0].color = 0xFFFF00;
-
-        // Key 1 (Blue key)
-        keys[1].x = 450;
-        keys[1].y = 270;
-        keys[1].radius = 10;
-        keys[1].color = 0x00FFFF;
-
-        num_hazards = 1;
-        // Acid pool covering the entire middle floor!
-        hazards[0].bounds.x = 220;
-        hazards[0].bounds.y = 490;
-        hazards[0].bounds.width = 360;
-        hazards[0].bounds.height = 10;
-        hazards[0].type = HAZARD_ACID;
+    LevelData data;
+    char path[64];
+    sprintf(path, "/home/lcom/labs/project/level%d.txt", level_num);
+    if (map_load(path, &data) != 0) {
+        printf("Failed to load map file %s\n", path);
+        return;
     }
+
+    // Copy Platforms
+    num_levels = data.num_platforms;
+    for (int i = 0; i < num_levels; i++) {
+        levels[i] = data.platforms[i];
+    }
+
+    // Copy Hazards
+    num_hazards = data.num_hazards;
+    for (int i = 0; i < num_hazards; i++) {
+        hazards[i] = data.hazards[i];
+    }
+
+    // Copy Plates
+    num_plates = data.num_plates;
+    for (int i = 0; i < num_plates; i++) {
+        plates[i] = data.plates[i];
+    }
+
+    // Copy Doors
+    num_doors = data.num_doors;
+    for (int i = 0; i < num_doors; i++) {
+        doors[i] = data.doors[i];
+    }
+
+    // Copy Keys
+    num_keys = data.num_keys;
+    for (int i = 0; i < num_keys; i++) {
+        keys[i] = data.keys[i];
+    }
+
+    // Copy Spawns
+    p1_start_x = data.p1_spawn_x;
+    p1_start_y = data.p1_spawn_y;
+    p2_start_x = data.p2_spawn_x;
+    p2_start_y = data.p2_spawn_y;
+
+    // Copy Exit Door
+    exit_x = data.exit_x;
+    exit_y = data.exit_y;
+    exit_width = data.exit_width;
+    exit_height = data.exit_height;
 
     // Call reset to apply spawns and state flags for the loaded level
     reset_current_level();
@@ -455,13 +264,13 @@ void load_level(int level_num) {
 
 void reset_current_level() {
     p1.x = p1_start_x;
-    p1.y = 100;
+    p1.y = p1_start_y;
     p1.vx = 0;
     p1.vy = 0;
     p1.dead = false;
 
     p2.x = p2_start_x;
-    p2.y = 100;
+    p2.y = p2_start_y;
     p2.vx = 0;
     p2.vy = 0;
     p2.dead = false;
@@ -477,6 +286,21 @@ void reset_current_level() {
     }
 }
 
+static bool player_on_exit(Player *p) {
+    int closestX = p->x;
+    if (closestX < exit_x) closestX = exit_x;
+    else if (closestX > exit_x + exit_width) closestX = exit_x + exit_width;
+
+    int closestY = p->y;
+    if (closestY < exit_y) closestY = exit_y;
+    else if (closestY > exit_y + exit_height) closestY = exit_y + exit_height;
+
+    int distanceX = p->x - closestX;
+    int distanceY = p->y - closestY;
+
+    return (distanceX * distanceX + distanceY * distanceY) < (p->radius * p->radius);
+}
+
 void update_game_state_tick(InputState *in) {
     if (current_state == STATE_GAMEPLAY) {
         // Run physics and update players positions
@@ -488,7 +312,7 @@ void update_game_state_tick(InputState *in) {
                        in);
 
         // Win/Level Complete condition: both players reach the exit zone, not dead, and all keys collected
-        if (!p1.dead && !p2.dead && p1.x + p1.radius >= 770 && p2.x + p2.radius >= 770) {
+        if (!p1.dead && !p2.dead && player_on_exit(&p1) && player_on_exit(&p2)) {
             bool all_keys_collected = true;
             for (int i = 0; i < num_keys; i++) {
                 if (!keys[i].collected) {
@@ -723,8 +547,8 @@ void draw_current_state() {
         }
 
         // 2. Draw Exit Zone (Exit door)
-        for (int y = levels[0].y - 80; y < levels[0].y; y += 16) {
-            for (int x = 768; x < 800; x += 16) {
+        for (int y = exit_y; y < exit_y + exit_height; y += 16) {
+            for (int x = exit_x; x < exit_x + exit_width; x += 16) {
                 vg_draw_sprite(sp_exit_door, x, y);
             }
         }

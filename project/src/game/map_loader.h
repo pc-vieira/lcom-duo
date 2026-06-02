@@ -17,12 +17,25 @@ typedef enum {
  */
 typedef struct {
     AABB platforms[MAX_AABBS];  /*!< Array of platform/wall AABBs */
-    uint8_t platform_types[MAX_AABBS]; /*!< Tile types: 0: Stone, 1: Lava, 2: Water, 3: Acid */
     int  num_platforms;         /*!< Number of loaded platforms */
+
+    Hazard hazards[10];         /*!< Array of hazards */
+    int num_hazards;            /*!< Number of hazards */
+
+    PressurePlate plates[5];    /*!< Array of pressure plates */
+    int num_plates;             /*!< Number of pressure plates */
+
+    Door doors[5];              /*!< Array of doors */
+    int num_doors;              /*!< Number of doors */
+
+    Key keys[5];                /*!< Array of keys */
+    int num_keys;               /*!< Number of keys */
+
     int  p1_spawn_x;            /*!< Player 1 spawn X coordinate */
     int  p1_spawn_y;            /*!< Player 1 spawn Y coordinate */
     int  p2_spawn_x;            /*!< Player 2 spawn X coordinate */
     int  p2_spawn_y;            /*!< Player 2 spawn Y coordinate */
+
     int  exit_x;                /*!< Exit door X coordinate */
     int  exit_y;                /*!< Exit door Y coordinate */
     int  exit_width;            /*!< Exit door width */
