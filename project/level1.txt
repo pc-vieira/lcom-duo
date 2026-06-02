@@ -16,4 +16,4 @@ P -50 0 50 600
 P 800 0 50 600
 
 # Plataforma flutuante central
-P 300 350 200 20
+P 300 350 200 32
