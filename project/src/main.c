@@ -116,6 +116,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
               } else {
                 set_current_state(STATE_MENU);
               }
+            } else if (full_scancode == 0x13) { // R make code
+              reset_current_level();
             } else {
               update_kbd_controls(&input, full_scancode);
             }
@@ -130,7 +132,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
               struct packet pp;
               mouse_parse_packet(mouse_bytes, &pp);
               
-              if (get_current_state() == STATE_MENU || get_current_state() == STATE_GAME_OVER) {
+              if (get_current_state() == STATE_MENU || get_current_state() == STATE_LEVEL_SELECT || get_current_state() == STATE_GAME_OVER) {
                 update_game_state_mouse(&pp);
               } else if (get_current_state() == STATE_GAMEPLAY) {
                 update_mouse_controls(&input, &pp);

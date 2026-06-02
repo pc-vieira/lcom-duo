@@ -24,6 +24,13 @@
     - Imported XPM sprites for characters (Fireboy & Watergirl) and tiles for level blocks (Stone, Lava, Water, Acid), exit doors, and cursors.
     - Implemented a 6x8 bitmap font text renderer supporting A-Z, 0-9, and punctuation for buttons and menu screens.
     - Built a level parser that reads text configuration files (`level1.txt`, `level2.txt`, etc.) to dynamically load spawn locations, platform coordinates, hazard types, and exit portals.
+  - **Issues #18 & #19 (Hazards, Puzzle Elements, Level Selection) are 100% COMPLETE**:
+    - **Interactive & Puzzle Elements**: Implemented pressure plates that dynamically unlock corresponding doors, and collectible key pickups (Yellow for P1, Cyan for P2) that must be gathered to unlock the exit door.
+    - **Hazards & Death**: Implemented fatal hazard pools (Lava, Water, Acid) with logic matching each player's element type. Added visual death indicators (players turn dark grey) and a red banner inviting level reset.
+    - **Reset/Retry Mechanism**: Hooked key `R` and main menu transitions to completely reset players, key collections, plates, and doors.
+    - **Level Selection Screen**: Added `STATE_LEVEL_SELECT` with interactive buttons for Levels 1, 2, 3, and a Back button, complete with hover highlight coloring.
+    - **Mouse Delta Sensitivity**: Tuned cursor delta updates with `1.5x` sensitivity multiplier.
+    - **Dynamic Level Layouts & Loading**: Integrated layout configurations for Levels 1, 2, and 3, and updated platform drawing to dynamically render platforms using the array parameters.
 
 ---
 
@@ -48,6 +55,13 @@ To allow the team to work in parallel without merge conflicts, we continue to en
   * **Issue #16 (Integrate XPM assets for players/tiles and implement a basic text renderer)**:
     * Import/define XPM sprites for characters (Fire & Water) and tiles for level blocks (Stone, Fire/Lava, Water, Acid).
     * Implement a basic text renderer (using an XPM font/alphabet) to render text on buttons (e.g. "PLAY", "EXIT", "LEADERBOARD") and numbers (for the timer).
+    * **[Pendente / Em falta]** Remover todas as formas geométricas primitivas do jogo (círculos, retângulos, etc. desenhados com primitivas básicas) e substituí-las pelos seguintes sprites XPM3:
+      * **Chaves (Keys)**: 16x16 px (uma vermelha e outra azul).
+      * **Portas Interativas (Doors)**: Bloco de 20x20 px (repetido na vertical para portas de várias alturas).
+      * **Placas de Pressão (Plates)**: 30x10 px (uma para o estado solto e outra para o estado pressionado).
+      * **Botões de UI (Play, Exit, Level Select, Back, Victory Menu)**: Versão normal e versão com destaque/hover (tamanhos de 200x50 px, 130x60 px, 200x60 px e 100x60 px).
+      * **Moldura de Game Over / Vitória**: Painel de fundo de 400x300 px.
+      * **Banner de Morte**: 800x40 px (faixa de "GAME OVER" para o topo do ecrã).
   * **Issue #17 (Implement a dynamic map loader from level text files)**:
     * Build a level parser that reads text files (e.g. `level1.txt`) to dynamically load platform coordinates, player spawn points, and exit doors.
 * **Branch**: `feature/m3-graphics-loader`
