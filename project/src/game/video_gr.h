@@ -2,6 +2,7 @@
 #define _LCOM_GAME_VIDEO_GR_H_
 
 #include <stdint.h>
+#include <stdbool.h>
 
 typedef struct {
     uint32_t *map;
@@ -45,5 +46,6 @@ Sprite *create_sprite(const char *xpm[]);
 void destroy_sprite(Sprite *sprite);
 int vg_draw_sprite(Sprite *sprite, uint16_t x, uint16_t y);
 int vg_draw_sprite_scaled(Sprite *sprite, uint16_t x, uint16_t y, uint8_t scale);
+int vg_draw_sprite_scaled_flipped(Sprite *sprite, uint16_t x, uint16_t y, uint8_t scale, bool flipped);
 
 #endif /* _LCOM_GAME_VIDEO_GR_H_ */

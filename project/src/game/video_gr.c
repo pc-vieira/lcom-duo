@@ -136,3 +136,24 @@ int vg_draw_sprite_scaled(Sprite *sprite, uint16_t x, uint16_t y, uint8_t scale)
     return 0;
 }
 
+int vg_draw_sprite_scaled_flipped(Sprite *sprite, uint16_t x, uint16_t y, uint8_t scale, bool flipped) {
+    if (sprite == NULL || sprite->map == NULL) return 1;
+
+    uint32_t trans_color = xpm_transparency_color(XPM_8_8_8_8);
+
+    for (int i = 0; i < sprite->height; i++) {
+        for (int j = 0; j < sprite->width; j++) {
+            uint32_t color = sprite->map[i * sprite->width + j];
+            if (color != trans_color) {
+                int draw_j = flipped ? (sprite->width - 1 - j) : j;
+                for (int dy = 0; dy < scale; dy++) {
+                    for (int dx = 0; dx < scale; dx++) {
+                        vg_draw_pixel(x + draw_j * scale + dx, y + i * scale + dy, color);
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+

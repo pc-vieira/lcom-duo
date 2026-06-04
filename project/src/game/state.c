@@ -73,6 +73,9 @@ static Sprite *sp_btn_100x60_hover = NULL;
 static Sprite *sp_victory_panel = NULL;
 static Sprite *sp_death_banner = NULL;
 
+static bool p1_facing_left = true;
+static bool p2_facing_left = true;
+
 void init_game_state() {
     current_state = STATE_MENU;
     game_running = true;
@@ -384,12 +387,14 @@ void reset_current_level() {
     p1.vx = 0;
     p1.vy = 0;
     p1.dead = false;
+    p1_facing_left = true;
 
     p2.x = p2_start_x;
     p2.y = p2_start_y;
     p2.vx = 0;
     p2.vy = 0;
     p2.dead = false;
+    p2_facing_left = true;
 
     for (int i = 0; i < num_plates; i++) {
         plates[i].pressed = false;
@@ -426,6 +431,13 @@ void update_game_state_tick(InputState *in) {
                        keys, num_keys, 
                        hazards, num_hazards, 
                        in);
+
+        // Update facing direction based on movement velocity
+        if (p1.vx < 0) p1_facing_left = false;
+        else if (p1.vx > 0) p1_facing_left = true;
+
+        if (p2.vx < 0) p2_facing_left = false;
+        else if (p2.vx > 0) p2_facing_left = true;
 
         // Win/Level Complete condition: both players reach the exit zone, not dead, and all keys collected
         if (!p1.dead && !p2.dead && player_on_exit(&p1) && player_on_exit(&p2)) {
@@ -698,14 +710,14 @@ void draw_current_state() {
             }
         }
 
-        // 3. Draw Players (Scaled by 2)
+        // 3. Draw Players (Scaled by 2, Flipped based on movement direction)
         if (sp_watergirl != NULL) {
-            vg_draw_sprite_scaled(sp_watergirl, p1.x - 16, p1.y - 16, 2);
+            vg_draw_sprite_scaled_flipped(sp_watergirl, p1.x - 16, p1.y - 16, 2, p1_facing_left);
         } else {
             vg_draw_circle(p1.x, p1.y, p1.radius, p1.color);
         }
         if (sp_fireboy != NULL) {
-            vg_draw_sprite_scaled(sp_fireboy, p2.x - 16, p2.y - 16, 2);
+            vg_draw_sprite_scaled_flipped(sp_fireboy, p2.x - 16, p2.y - 16, 2, p2_facing_left);
         } else {
             vg_draw_circle(p2.x, p2.y, p2.radius, p2.color);
         }
