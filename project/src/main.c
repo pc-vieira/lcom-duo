@@ -14,6 +14,7 @@
 #include "game/video_gr.h"
 #include "game/controls.h"
 #include "game/physics.h"
+#include "game/state.h"
 
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -63,24 +64,15 @@ int(proj_main_loop)(int argc, char *argv[]) {
   uint8_t mouse_bytes[3];
   uint8_t mouse_idx = 0;
 
-  // Dummy players for Issue 5 Rendering Test (Start higher up for Issue 6)
-  Player p1 = { .x = 200, .y = 100, .vx = 0, .vy = 0, .radius = 30, .color = 0x0000FF }; // Blue
-  Player p2 = { .x = 600, .y = 100, .vx = 0, .vy = 0, .radius = 30, .color = 0xFF0000 }; // Red
+  // Initialize state
+  init_game_state();
 
   InputState input = {
     .p1_move_left = false, .p1_move_right = false, .p1_jump = false,
     .p2_move_left = false, .p2_move_right = false, .p2_jump = false
   };
 
-  AABB levels[] = {
-    { .x = 0, .y = 500, .width = 800, .height = 100 },    // Floor
-    { .x = 300, .y = 350, .width = 200, .height = 50 },   // Floating Platform
-    { .x = -50, .y = 0, .width = 50, .height = 600 },     // Left invisible Wall
-    { .x = 800, .y = 0, .width = 50, .height = 600 }      // Right invisible Wall
-  };
-  int num_levels = sizeof(levels) / sizeof(levels[0]);
-
-  while (running) {
+  while (running && is_game_running()) {
     if (driver_receive(ANY, &msg, &ipc_status) != 0) {
       printf("driver_receive failed with: %d", ipc_status);
       continue;
@@ -92,14 +84,19 @@ int(proj_main_loop)(int argc, char *argv[]) {
         if (msg.m_notify.interrupts & timer_irq_set) {
           timer_int_handler();
 
-          // Apply Physics (Movement & Gravity)
-          update_physics(&p1, &p2, levels, num_levels, &input);
+          if (get_current_state() != STATE_GAMEPLAY) {
+            input.p1_move_left = false;
+            input.p1_move_right = false;
+            input.p1_jump = false;
+            input.p2_move_left = false;
+            input.p2_move_right = false;
+            input.p2_jump = false;
+          }
+
+          update_game_state_tick(&input);
 
           clear_buffer();
-          
-          vg_draw_circle(p1.x, p1.y, p1.radius, p1.color);
-          vg_draw_circle(p2.x, p2.y, p2.radius, p2.color);
-          
+          draw_current_state();
           swap_buffers();
         }
 
@@ -123,10 +120,24 @@ int(proj_main_loop)(int argc, char *argv[]) {
             }
 
             if (full_scancode == 0x81) { // ESC break code
-              running = false;
+              if (get_current_state() == STATE_GAMEPLAY) {
+                set_current_state(STATE_PAUSE);
+              } else if (get_current_state() == STATE_PAUSE) {
+                set_current_state(STATE_GAMEPLAY);
+              } else if (get_current_state() == STATE_MENU) {
+                running = false;
+              } else {
+                set_current_state(STATE_MENU);
+              }
+            } else if (full_scancode == 0x13 && get_current_state() == STATE_GAMEPLAY) { // R make code in gameplay
+              reset_current_level();
+            } else {
+              if (get_current_state() == STATE_GAMEPLAY) {
+                update_kbd_controls(&input, full_scancode);
+              } else {
+                handle_menu_kbd(full_scancode);
+              }
             }
-            
-            update_kbd_controls(&input, full_scancode);
           }
         }
 
@@ -137,7 +148,12 @@ int(proj_main_loop)(int argc, char *argv[]) {
             if (mouse_process_byte(mouse_bytes, &mouse_idx, byte)) {
               struct packet pp;
               mouse_parse_packet(mouse_bytes, &pp);
-              update_mouse_controls(&input, &pp);
+              
+              if (get_current_state() == STATE_MENU || get_current_state() == STATE_LEVEL_SELECT || get_current_state() == STATE_GAME_OVER || get_current_state() == STATE_LEVEL_COMPLETE || get_current_state() == STATE_PAUSE || get_current_state() == STATE_LEADERBOARD) {
+                update_game_state_mouse(&pp);
+              } else if (get_current_state() == STATE_GAMEPLAY) {
+                update_mouse_controls(&input, &pp);
+              }
             }
           }
         }
@@ -163,7 +179,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
   kbd_unsubscribe_int();
   mouse_unsubscribe_int();
 
-  // 4. Always restore text mode and free buffer
+  // 4. Always restore text mode, free sprites and double buffer
+  cleanup_game_state();
   vg_exit();
   free_double_buffer();
 

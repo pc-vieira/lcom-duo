@@ -1,0 +1,41 @@
+# Level 3 - Chao de acido parkour
+# Formato: 
+#   P x y w h                  -> plataforma solida
+#   LAVA x y w h               -> perigo Lava
+#   WATER x y w h              -> perigo Agua
+#   ACID x y w h               -> perigo Acido
+#   KEY x y radius color_hex   -> chave colecionavel
+#   PLATE x y w h color_hex    -> placa de pressao
+#   DOOR x y w h color_hex trigger_plate_idx -> porta bloqueadora
+#   SPAWN1 x y                 -> spawn do Fireboy
+#   SPAWN2 x y                 -> spawn da Watergirl
+#   EXIT x y w h               -> zona de saida
+
+SPAWN1 35 400
+SPAWN2 65 400
+EXIT 768 420 32 80
+
+# Chao e paredes invisiveis
+P 0 500 800 100
+P -50 0 50 600
+P 800 0 50 600
+
+# Plataformas flutuantes
+P 100 400 120 30
+P 300 320 200 30
+P 580 400 120 30
+
+# Placas de Pressao
+PLATE 150 390 30 10 0xFFA500
+PLATE 630 390 30 10 0xFFA500
+
+# Portas
+DOOR 390 100 20 220 0x8B4513 0
+DOOR 700 420 20 80 0x8B4513 -1
+
+# Chaves
+KEY 350 270 10 0xFFFF00
+KEY 450 270 10 0x00FFFF
+
+# Perigos (Acido central)
+ACID 220 490 360 10
