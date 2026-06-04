@@ -3,6 +3,7 @@
 #include "physics.h"
 #include "lab5/video.h"
 #include "xpms.h"
+#include "background_xpms.h"
 #include "text_renderer.h"
 #include "map_loader.h"
 #include "rtc.h"
@@ -86,6 +87,8 @@ static Sprite *sp_btn_100x60_normal = NULL;
 static Sprite *sp_btn_100x60_hover = NULL;
 static Sprite *sp_victory_panel = NULL;
 static Sprite *sp_death_banner = NULL;
+static Sprite *sp_menu_bg = NULL;
+static Sprite *sp_gameplay_bg = NULL;
 
 static bool p1_facing_left = true;
 static bool p2_facing_left = true;
@@ -157,6 +160,8 @@ void init_game_state() {
         sp_btn_100x60_hover = create_sprite(button_100x60_hover_xpm);
         sp_victory_panel = create_sprite(victory_panel_xpm);
         sp_death_banner = create_sprite(death_banner_xpm);
+        sp_menu_bg = create_sprite(menu_background_xpm);
+        sp_gameplay_bg = create_sprite(gameplay_background_xpm);
 
         if (!sp_fireboy) printf("Error loading fireboy XPM\n");
         if (!sp_watergirl) printf("Error loading watergirl XPM\n");
@@ -181,6 +186,8 @@ void init_game_state() {
         if (!sp_btn_100x60_hover) printf("Error loading button_100x60_hover XPM\n");
         if (!sp_victory_panel) printf("Error loading victory_panel XPM\n");
         if (!sp_death_banner) printf("Error loading death_banner XPM\n");
+        if (!sp_menu_bg) printf("Error loading menu_bg XPM\n");
+        if (!sp_gameplay_bg) printf("Error loading gameplay_bg XPM\n");
     }
 
     // Level Selection Buttons
@@ -353,6 +360,14 @@ void cleanup_game_state() {
     if (sp_death_banner != NULL) {
         destroy_sprite(sp_death_banner);
         sp_death_banner = NULL;
+    }
+    if (sp_menu_bg != NULL) {
+        destroy_sprite(sp_menu_bg);
+        sp_menu_bg = NULL;
+    }
+    if (sp_gameplay_bg != NULL) {
+        destroy_sprite(sp_gameplay_bg);
+        sp_gameplay_bg = NULL;
     }
 }
 
@@ -637,6 +652,9 @@ void update_game_state_mouse(struct packet *pp) {
 
 void draw_current_state() {
     if (current_state == STATE_MENU) {
+        if (sp_menu_bg != NULL) {
+            vg_draw_sprite_scaled(sp_menu_bg, 0, 0, 4);
+        }
         // Draw LCOM DUO Title
         text_draw_string(372, 100, "LCOM DUO", 0xFFFFFF);
 
@@ -662,6 +680,9 @@ void draw_current_state() {
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     } 
     else if (current_state == STATE_LEVEL_SELECT) {
+        if (sp_menu_bg != NULL) {
+            vg_draw_sprite_scaled(sp_menu_bg, 0, 0, 4);
+        }
         // Draw SELECT LEVEL Title
         text_draw_string(358, 100, "SELECT LEVEL", 0xFFFFFF);
 
@@ -693,6 +714,14 @@ void draw_current_state() {
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     }
     else if (current_state == STATE_GAMEPLAY || current_state == STATE_PAUSE) {
+        // Draw Tiled Dungeon Background
+        if (sp_gameplay_bg != NULL) {
+            for (int y = 0; y < 600; y += 64) {
+                for (int x = 0; x < 800; x += 64) {
+                    vg_draw_sprite(sp_gameplay_bg, x, y);
+                }
+            }
+        }
         // 1. Draw Floor (levels[0])
         for (int y = levels[0].y; y < levels[0].y + levels[0].height; y += 16) {
             for (int x = levels[0].x; x < levels[0].x + levels[0].width; x += 16) {
@@ -836,6 +865,9 @@ void draw_current_state() {
         }
     } 
     else if (current_state == STATE_GAME_OVER) {
+        if (sp_menu_bg != NULL) {
+            vg_draw_sprite_scaled(sp_menu_bg, 0, 0, 4);
+        }
         // Draw Game Over Screen using victory panel
         vg_draw_sprite(sp_victory_panel, 200, 150);
 
@@ -873,6 +905,9 @@ void draw_current_state() {
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     }
     else if (current_state == STATE_LEVEL_COMPLETE) {
+        if (sp_menu_bg != NULL) {
+            vg_draw_sprite_scaled(sp_menu_bg, 0, 0, 4);
+        }
         // Draw Level Complete Screen using victory panel
         vg_draw_sprite(sp_victory_panel, 200, 150);
 
@@ -894,6 +929,9 @@ void draw_current_state() {
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     }
     else if (current_state == STATE_LEADERBOARD) {
+        if (sp_menu_bg != NULL) {
+            vg_draw_sprite_scaled(sp_menu_bg, 0, 0, 4);
+        }
         // Draw Leaderboard Screen
         vg_draw_rectangle(120, 60, 560, 480, 0x222222); // Container Box
 

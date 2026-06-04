@@ -109,7 +109,9 @@ int vg_draw_sprite(Sprite *sprite, uint16_t x, uint16_t y) {
         for (int j = 0; j < sprite->width; j++) {
             uint32_t color = sprite->map[i * sprite->width + j];
             if (color != trans_color) {
-                vg_draw_pixel(x + j, y + i, color);
+                if (x + j < 800 && y + i < 600) {
+                    vg_draw_pixel(x + j, y + i, color);
+                }
             }
         }
     }
@@ -127,7 +129,9 @@ int vg_draw_sprite_scaled(Sprite *sprite, uint16_t x, uint16_t y, uint8_t scale)
             if (color != trans_color) {
                 for (int dy = 0; dy < scale; dy++) {
                     for (int dx = 0; dx < scale; dx++) {
-                        vg_draw_pixel(x + j * scale + dx, y + i * scale + dy, color);
+                        if (x + j * scale + dx < 800 && y + i * scale + dy < 600) {
+                            vg_draw_pixel(x + j * scale + dx, y + i * scale + dy, color);
+                        }
                     }
                 }
             }
@@ -155,7 +159,9 @@ int vg_draw_sprite_scaled_flipped(Sprite *sprite, uint16_t x, uint16_t y, uint8_
                 int draw_j = flipped ? (sprite->width - 1 - j) : j;
                 for (int dy = 0; dy < scale; dy++) {
                     for (int dx = 0; dx < scale; dx++) {
-                        vg_draw_pixel(x + draw_j * scale + dx, y + i * scale + dy, color);
+                        if (x + draw_j * scale + dx < 800 && y + i * scale + dy < 600) {
+                            vg_draw_pixel(x + draw_j * scale + dx, y + i * scale + dy, color);
+                        }
                     }
                 }
             }
