@@ -1,4 +1,4 @@
-# Level 1 - Tutorial e Puzzle simples
+# Level 1 - Cooperação Vertical e Escada
 # Formato: 
 #   P x y w h                  -> plataforma solida
 #   LAVA x y w h               -> perigo Lava
@@ -11,31 +11,60 @@
 #   SPAWN2 x y                 -> spawn da Watergirl
 #   EXIT x y w h               -> zona de saida
 
-SPAWN1 40 400
-SPAWN2 100 400
-EXIT 768 420 32 80
+SPAWN1 40 520
+SPAWN2 100 520
+EXIT 740 80 32 80
 
-# Chao e paredes invisiveis
-P 0 500 800 100
+# Chao e limites
+P 0 560 800 40
 P -50 0 50 600
 P 800 0 50 600
 
-# Plataforma flutuante central
-P 300 350 200 50
+# Piso 1 (y=440)
+P 300 440 200 40
+P 540 440 260 40
+
+# Piso 2 (y=320)
+P 80 320 200 40
+P 600 320 200 40
+
+# Piso 3 (y=160)
+P 500 160 300 40
+
+# Plataformas intermediarias de salto
+P 230 490 60 30
+P 700 380 60 30
+P 120 240 60 30
+P 680 230 80 30
 
 # Placas de Pressao
-PLATE 130 490 30 10 0xFFA500
-PLATE 385 340 30 10 0xFFA500
+# Placa 0 (Chao - ativada pela Watergirl)
+PLATE 190 550 30 10 0xFFA500
+# Placa 1 (Piso 1 - ativada pelo Fireboy)
+PLATE 450 430 30 10 0xFFA500
+# Placa 2 (Piso 2 esquerdo - ativada pelo Fireboy)
+PLATE 120 310 30 10 0xFFA500
+# Placa 3 (Piso 3 - ativada pela Watergirl na saida)
+PLATE 700 150 30 10 0xFFA500
 
 # Portas
-DOOR 270 380 20 120 0x8B4513 0
-DOOR 700 420 20 80 0x8B4513 1
+# Porta 0 (Chao - aberta pela Placa 0)
+DOOR 280 440 20 120 0x8B4513 0
+# Porta 1 (Piso 1 - aberta pela Placa 1)
+DOOR 520 440 20 120 0x8B4513 1
+# Porta 2 (Piso 3 - aberta pela Placa 2)
+DOOR 640 160 20 140 0x8B4513 2
+# Porta 3 (Piso 2 - aberta pela Placa 3)
+DOOR 220 200 20 120 0x8B4513 3
 
 # Chaves
-KEY 340 320 10 0xFFFF00
-KEY 460 320 10 0x00FFFF
+KEY 100 280 10 0xFFFF00
+KEY 760 280 10 0x00FFFF
 
-# Perigos (Lava, Acido, Agua)
-LAVA 180 490 65 10
-ACID 320 490 65 10
-WATER 520 490 65 10
+# Perigos
+# Agua no chao (Watergirl atravessa, Fireboy pula)
+WATER 130 550 50 10
+# Lava no Piso 1 (Fireboy atravessa, Watergirl pula)
+LAVA 320 430 60 10
+# Acido no Piso 2 (Ambos saltam)
+ACID 640 310 60 10
