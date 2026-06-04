@@ -5,6 +5,7 @@
 #include "xpms.h"
 #include "text_renderer.h"
 #include "map_loader.h"
+#include "rtc.h"
 
 static GameState current_state = STATE_MENU;
 static bool game_running = true;
@@ -23,6 +24,9 @@ static Button pause_resume_button;
 static Button pause_restart_button;
 static Button pause_menu_button;
 static int selected_level = 1;
+
+static int game_time_elapsed_secs = 0;
+static int timer_tick_counter = 0;
 
 static AABB levels[MAX_AABBS];
 static int num_levels = 4;
@@ -284,6 +288,9 @@ void reset_current_level() {
     for (int i = 0; i < num_keys; i++) {
         keys[i].collected = false;
     }
+
+    game_time_elapsed_secs = 0;
+    timer_tick_counter = 0;
 }
 
 static bool player_on_exit(Player *p) {
@@ -310,6 +317,13 @@ void update_game_state_tick(InputState *in) {
                        keys, num_keys, 
                        hazards, num_hazards, 
                        in);
+
+        // Increment timer ticks (60 Hz)
+        timer_tick_counter++;
+        if (timer_tick_counter >= 60) {
+            game_time_elapsed_secs++;
+            timer_tick_counter = 0;
+        }
 
         // Win/Level Complete condition: both players reach the exit zone, not dead, and all keys collected
         if (!p1.dead && !p2.dead && player_on_exit(&p1) && player_on_exit(&p2)) {
@@ -557,7 +571,12 @@ void draw_current_state() {
         vg_draw_sprite_scaled(sp_fireboy, p1.x - 16, p1.y - 16, 2);
         vg_draw_sprite_scaled(sp_watergirl, p2.x - 16, p2.y - 16, 2);
 
-        // 4. Draw Death Banner if any player died
+        // 4. Draw Timer at Top Right
+        char time_str[16];
+        sprintf(time_str, "TIME: %02d:%02d", game_time_elapsed_secs / 60, game_time_elapsed_secs % 60);
+        text_draw_string(680, 20, time_str, 0xFFFFFF);
+
+        // 5. Draw Death Banner if any player died
         if (p1.dead || p2.dead) {
             vg_draw_rectangle(0, 0, SCREEN_WIDTH, 40, 0xFF0000);
             text_draw_string(307, 16, "PLAYER DIED! PRESS 'R' TO RETRY", 0xFFFFFF);
