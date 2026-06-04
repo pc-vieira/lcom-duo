@@ -27,8 +27,8 @@ int leaderboard_load(LeaderboardEntry *entries, int *num_entries) {
             break;
         }
 
-        strncpy(entries[count].name, name, 3);
-        entries[count].name[3] = '\0';
+        strncpy(entries[count].name, name, 8);
+        entries[count].name[8] = '\0';
         entries[count].time_secs = time_secs;
         entries[count].day = (uint8_t)day;
         entries[count].month = (uint8_t)month;
@@ -94,8 +94,8 @@ int leaderboard_add_entry(const char *name, int time_secs) {
 
     // Add new entry
     LeaderboardEntry new_entry;
-    strncpy(new_entry.name, name, 3);
-    new_entry.name[3] = '\0';
+    strncpy(new_entry.name, name, 8);
+    new_entry.name[8] = '\0';
     new_entry.time_secs = time_secs;
     new_entry.day = current_time.day;
     new_entry.month = current_time.month;

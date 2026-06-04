@@ -32,10 +32,11 @@ static int selected_level = 1;
 static int game_time_elapsed_secs = 0;
 static int timer_tick_counter = 0;
 static int total_game_time = 0;
-static char player_name[4] = "";
+static char player_name[10] = "";
 static int player_name_len = 0;
 static LeaderboardEntry leaderboard_cache[MAX_LEADERBOARD_ENTRIES];
 static int num_leaderboard_entries = 0;
+static bool full_campaign_run = false;
 
 static AABB levels[MAX_AABBS];
 static int num_levels = 4;
@@ -419,6 +420,7 @@ void update_game_state_mouse(struct packet *pp) {
             if (menu_cursor.x >= level1_button.x && menu_cursor.x < level1_button.x + level1_button.width &&
                 menu_cursor.y >= level1_button.y && menu_cursor.y < level1_button.y + level1_button.height) {
                 total_game_time = 0;
+                full_campaign_run = true;
                 load_level(1);
                 current_state = STATE_GAMEPLAY;
             }
@@ -426,6 +428,7 @@ void update_game_state_mouse(struct packet *pp) {
             else if (menu_cursor.x >= level2_button.x && menu_cursor.x < level2_button.x + level2_button.width &&
                      menu_cursor.y >= level2_button.y && menu_cursor.y < level2_button.y + level2_button.height) {
                 total_game_time = 0;
+                full_campaign_run = false;
                 load_level(2);
                 current_state = STATE_GAMEPLAY;
             }
@@ -433,6 +436,7 @@ void update_game_state_mouse(struct packet *pp) {
             else if (menu_cursor.x >= level3_button.x && menu_cursor.x < level3_button.x + level3_button.width &&
                      menu_cursor.y >= level3_button.y && menu_cursor.y < level3_button.y + level3_button.height) {
                 total_game_time = 0;
+                full_campaign_run = false;
                 load_level(3);
                 current_state = STATE_GAMEPLAY;
             }
@@ -621,8 +625,9 @@ void draw_current_state() {
         vg_draw_sprite_scaled(sp_watergirl, p2.x - 16, p2.y - 16, 2);
 
         // 4. Draw Timer at Top Right
+        int display_time = total_game_time + game_time_elapsed_secs;
         char time_str[16];
-        sprintf(time_str, "TIME: %02d:%02d", game_time_elapsed_secs / 60, game_time_elapsed_secs % 60);
+        sprintf(time_str, "TIME: %02d:%02d", display_time / 60, display_time % 60);
         text_draw_string(680, 20, time_str, 0xFFFFFF);
 
         // 5. Draw Death Banner if any player died
@@ -673,16 +678,22 @@ void draw_current_state() {
         sprintf(final_time_str, "FINAL TIME: %02d:%02d", total_game_time / 60, total_game_time % 60);
         text_draw_string(320, 210, final_time_str, 0xFFFFFF);
 
-        text_draw_string(290, 260, "ENTER NAME (3 CHARS):", 0xFFFFFF);
+        if (full_campaign_run) {
+            text_draw_string(290, 260, "ENTER YOUR NAME:", 0xFFFFFF);
 
-        char name_display[16];
-        sprintf(name_display, "%c  %c  %c", 
-                player_name_len > 0 ? player_name[0] : '_',
-                player_name_len > 1 ? player_name[1] : '_',
-                player_name_len > 2 ? player_name[2] : '_');
-        text_draw_string(380, 310, name_display, 0x00FFFF);
+            char name_display[32];
+            if (player_name_len == 0) {
+                strcpy(name_display, "________");
+            } else {
+                strcpy(name_display, player_name);
+            }
+            text_draw_string(380, 310, name_display, 0x00FFFF);
 
-        text_draw_string(307, 380, "PRESS ENTER TO SAVE", 0xFFFF00);
+            text_draw_string(307, 380, "PRESS ENTER TO SAVE", 0xFFFF00);
+        } else {
+            text_draw_string(270, 270, "COMPLETED LEVEL 3!", 0x00FFFF);
+            text_draw_string(280, 340, "PRESS ENTER TO MENU", 0xFFFF00);
+        }
 
         // Draw Custom Cursor in game over screen
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
@@ -784,18 +795,22 @@ void handle_menu_kbd(uint16_t scancode) {
             }
         }
         else if (scancode == 0x1C) { // Enter
-            if (player_name_len == 3) {
-                // Save to leaderboard
-                leaderboard_add_entry(player_name, total_game_time);
-                // Refresh leaderboard cache
-                leaderboard_load(leaderboard_cache, &num_leaderboard_entries);
-                // Transition to leaderboard screen
-                current_state = STATE_LEADERBOARD;
+            if (full_campaign_run) {
+                if (player_name_len >= 1) { // Require at least 1 character to save
+                    // Save to leaderboard
+                    leaderboard_add_entry(player_name, total_game_time);
+                    // Refresh leaderboard cache
+                    leaderboard_load(leaderboard_cache, &num_leaderboard_entries);
+                    // Transition to leaderboard screen
+                    current_state = STATE_LEADERBOARD;
+                }
+            } else {
+                current_state = STATE_MENU;
             }
         }
         else {
             char c = scancode_to_char(scancode);
-            if (c != 0 && player_name_len < 3) {
+            if (c != 0 && player_name_len < 8) { // Allow up to 8 characters name input
                 player_name[player_name_len] = c;
                 player_name_len++;
                 player_name[player_name_len] = '\0';

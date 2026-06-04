@@ -7,7 +7,7 @@
 #define MAX_LEADERBOARD_ENTRIES 5
 
 typedef struct {
-    char name[4]; // 3 chars + null
+    char name[10]; // 9 chars + null (fits up to 8 chars typed)
     int time_secs; // Score (completion time in seconds)
     uint8_t day;
     uint8_t month;
