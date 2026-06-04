@@ -217,11 +217,11 @@ void init_game_state() {
     pause_menu_button.base_color = 0x880000;  // Dark Red
     pause_menu_button.hover_color = 0xFF0000; // Bright Red
 
-    p1.radius = 30;
+    p1.radius = 16;
     p1.color = 0x0000FF; // Blue
     p1.dead = false;
 
-    p2.radius = 30;
+    p2.radius = 16;
     p2.color = 0xFF0000; // Red
     p2.dead = false;
 
@@ -646,7 +646,7 @@ void draw_current_state() {
 
             if (haz_sprite != NULL) {
                 for (int x = hazards[i].bounds.x; x < hazards[i].bounds.x + hazards[i].bounds.width; x += 16) {
-                    vg_draw_sprite(haz_sprite, x, hazards[i].bounds.y);
+                    vg_draw_sprite(haz_sprite, x, hazards[i].bounds.y + hazards[i].bounds.height);
                 }
             } else {
                 uint32_t color = 0x00FF00; // Green for Acid
