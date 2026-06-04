@@ -65,7 +65,7 @@ To allow the team to work in parallel without merge conflicts, we continue to en
   * **Issue #16 (Integrate XPM assets for players/tiles and implement a basic text renderer)**:
     * Import/define XPM sprites for characters (Fire & Water) and tiles for level blocks (Stone, Fire/Lava, Water, Acid).
     * Implement a basic text renderer (using an XPM font/alphabet) to render text on buttons (e.g. "PLAY", "EXIT", "LEADERBOARD") and numbers (for the timer).
-    * **[Pendente / Em falta]** Remover todas as formas geométricas primitivas do jogo (círculos, retângulos, etc. desenhados com primitivas básicas) e substituí-las pelos seguintes sprites XPM3:
+    * **[COMPLETE]** Remover todas as formas geométricas primitivas do jogo (círculos, retângulos, etc. desenhados com primitivas básicas) e substituí-las pelos seguintes sprites XPM3:
       * **Chaves (Keys)**: 16x16 px (uma vermelha e outra azul).
       * **Portas Interativas (Doors)**: Bloco de 20x20 px (repetido na vertical para portas de várias alturas).
       * **Placas de Pressão (Plates)**: 30x10 px (uma para o estado solto e outra para o estado pressionado).

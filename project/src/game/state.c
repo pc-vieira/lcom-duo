@@ -57,6 +57,22 @@ static Sprite *sp_acid = NULL;
 static Sprite *sp_exit_door = NULL;
 static Sprite *sp_cursor = NULL;
 
+static Sprite *sp_key_red = NULL;
+static Sprite *sp_key_blue = NULL;
+static Sprite *sp_door_tile = NULL;
+static Sprite *sp_plate_unpressed = NULL;
+static Sprite *sp_plate_pressed = NULL;
+static Sprite *sp_btn_200x60_normal = NULL;
+static Sprite *sp_btn_200x60_hover = NULL;
+static Sprite *sp_btn_200x50_normal = NULL;
+static Sprite *sp_btn_200x50_hover = NULL;
+static Sprite *sp_btn_130x60_normal = NULL;
+static Sprite *sp_btn_130x60_hover = NULL;
+static Sprite *sp_btn_100x60_normal = NULL;
+static Sprite *sp_btn_100x60_hover = NULL;
+static Sprite *sp_victory_panel = NULL;
+static Sprite *sp_death_banner = NULL;
+
 void init_game_state() {
     current_state = STATE_MENU;
     game_running = true;
@@ -90,6 +106,46 @@ void init_game_state() {
         sp_acid = create_sprite(acid_tile_xpm);
         sp_exit_door = create_sprite(exit_door_xpm);
         sp_cursor = create_sprite(cursor_xpm);
+
+        sp_key_red = create_sprite(key_red_xpm);
+        sp_key_blue = create_sprite(key_blue_xpm);
+        sp_door_tile = create_sprite(door_tile_xpm);
+        sp_plate_unpressed = create_sprite(plate_unpressed_xpm);
+        sp_plate_pressed = create_sprite(plate_pressed_xpm);
+        sp_btn_200x60_normal = create_sprite(button_200x60_normal_xpm);
+        sp_btn_200x60_hover = create_sprite(button_200x60_hover_xpm);
+        sp_btn_200x50_normal = create_sprite(button_200x50_normal_xpm);
+        sp_btn_200x50_hover = create_sprite(button_200x50_hover_xpm);
+        sp_btn_130x60_normal = create_sprite(button_130x60_normal_xpm);
+        sp_btn_130x60_hover = create_sprite(button_130x60_hover_xpm);
+        sp_btn_100x60_normal = create_sprite(button_100x60_normal_xpm);
+        sp_btn_100x60_hover = create_sprite(button_100x60_hover_xpm);
+        sp_victory_panel = create_sprite(victory_panel_xpm);
+        sp_death_banner = create_sprite(death_banner_xpm);
+
+        if (!sp_fireboy) printf("Error loading fireboy XPM\n");
+        if (!sp_watergirl) printf("Error loading watergirl XPM\n");
+        if (!sp_stone) printf("Error loading stone tile XPM\n");
+        if (!sp_lava) printf("Error loading lava tile XPM\n");
+        if (!sp_water) printf("Error loading water tile XPM\n");
+        if (!sp_acid) printf("Error loading acid tile XPM\n");
+        if (!sp_exit_door) printf("Error loading exit door XPM\n");
+        if (!sp_cursor) printf("Error loading cursor XPM\n");
+        if (!sp_key_red) printf("Error loading key_red XPM\n");
+        if (!sp_key_blue) printf("Error loading key_blue XPM\n");
+        if (!sp_door_tile) printf("Error loading door_tile XPM\n");
+        if (!sp_plate_unpressed) printf("Error loading plate_unpressed XPM\n");
+        if (!sp_plate_pressed) printf("Error loading plate_pressed XPM\n");
+        if (!sp_btn_200x60_normal) printf("Error loading button_200x60_normal XPM\n");
+        if (!sp_btn_200x60_hover) printf("Error loading button_200x60_hover XPM\n");
+        if (!sp_btn_200x50_normal) printf("Error loading button_200x50_normal XPM\n");
+        if (!sp_btn_200x50_hover) printf("Error loading button_200x50_hover XPM\n");
+        if (!sp_btn_130x60_normal) printf("Error loading button_130x60_normal XPM\n");
+        if (!sp_btn_130x60_hover) printf("Error loading button_130x60_hover XPM\n");
+        if (!sp_btn_100x60_normal) printf("Error loading button_100x60_normal XPM\n");
+        if (!sp_btn_100x60_hover) printf("Error loading button_100x60_hover XPM\n");
+        if (!sp_victory_panel) printf("Error loading victory_panel XPM\n");
+        if (!sp_death_banner) printf("Error loading death_banner XPM\n");
     }
 
     // Level Selection Buttons
@@ -121,40 +177,40 @@ void init_game_state() {
     back_button.base_color = 0x880000;  // Dark Red
     back_button.hover_color = 0xFF0000; // Bright Red
 
-    // Level Complete Buttons
-    next_level_button.x = SCREEN_WIDTH / 2 - 190;
-    next_level_button.y = 300;
-    next_level_button.width = 170;
+    // Level Complete Buttons (Stacked vertically to fit sp_victory_panel)
+    next_level_button.x = SCREEN_WIDTH / 2 - 100;
+    next_level_button.y = 230;
+    next_level_button.width = 200;
     next_level_button.height = 50;
     next_level_button.base_color = 0x008800;  // Dark Green
     next_level_button.hover_color = 0x00FF00; // Bright Green
 
-    lc_menu_button.x = SCREEN_WIDTH / 2 + 20;
-    lc_menu_button.y = 300;
-    lc_menu_button.width = 170;
+    lc_menu_button.x = SCREEN_WIDTH / 2 - 100;
+    lc_menu_button.y = 310;
+    lc_menu_button.width = 200;
     lc_menu_button.height = 50;
     lc_menu_button.base_color = 0x880000;  // Dark Red
     lc_menu_button.hover_color = 0xFF0000; // Bright Red
 
-    // Pause Buttons
+    // Pause Buttons (Height adjusted to 50 to match pre-loaded sprites)
     pause_resume_button.x = SCREEN_WIDTH / 2 - 100;
-    pause_resume_button.y = 210;
+    pause_resume_button.y = 200;
     pause_resume_button.width = 200;
-    pause_resume_button.height = 45;
+    pause_resume_button.height = 50;
     pause_resume_button.base_color = 0x008800;  // Dark Green
     pause_resume_button.hover_color = 0x00FF00; // Bright Green
 
     pause_restart_button.x = SCREEN_WIDTH / 2 - 100;
-    pause_restart_button.y = 275;
+    pause_restart_button.y = 270;
     pause_restart_button.width = 200;
-    pause_restart_button.height = 45;
+    pause_restart_button.height = 50;
     pause_restart_button.base_color = 0x006688;  // Dark Cyan/Blue
     pause_restart_button.hover_color = 0x00B3E6; // Bright Cyan/Blue
 
     pause_menu_button.x = SCREEN_WIDTH / 2 - 100;
     pause_menu_button.y = 340;
     pause_menu_button.width = 200;
-    pause_menu_button.height = 45;
+    pause_menu_button.height = 50;
     pause_menu_button.base_color = 0x880000;  // Dark Red
     pause_menu_button.hover_color = 0xFF0000; // Bright Red
 
@@ -202,6 +258,66 @@ void cleanup_game_state() {
     if (sp_cursor != NULL) {
         destroy_sprite(sp_cursor);
         sp_cursor = NULL;
+    }
+    if (sp_key_red != NULL) {
+        destroy_sprite(sp_key_red);
+        sp_key_red = NULL;
+    }
+    if (sp_key_blue != NULL) {
+        destroy_sprite(sp_key_blue);
+        sp_key_blue = NULL;
+    }
+    if (sp_door_tile != NULL) {
+        destroy_sprite(sp_door_tile);
+        sp_door_tile = NULL;
+    }
+    if (sp_plate_unpressed != NULL) {
+        destroy_sprite(sp_plate_unpressed);
+        sp_plate_unpressed = NULL;
+    }
+    if (sp_plate_pressed != NULL) {
+        destroy_sprite(sp_plate_pressed);
+        sp_plate_pressed = NULL;
+    }
+    if (sp_btn_200x60_normal != NULL) {
+        destroy_sprite(sp_btn_200x60_normal);
+        sp_btn_200x60_normal = NULL;
+    }
+    if (sp_btn_200x60_hover != NULL) {
+        destroy_sprite(sp_btn_200x60_hover);
+        sp_btn_200x60_hover = NULL;
+    }
+    if (sp_btn_200x50_normal != NULL) {
+        destroy_sprite(sp_btn_200x50_normal);
+        sp_btn_200x50_normal = NULL;
+    }
+    if (sp_btn_200x50_hover != NULL) {
+        destroy_sprite(sp_btn_200x50_hover);
+        sp_btn_200x50_hover = NULL;
+    }
+    if (sp_btn_130x60_normal != NULL) {
+        destroy_sprite(sp_btn_130x60_normal);
+        sp_btn_130x60_normal = NULL;
+    }
+    if (sp_btn_130x60_hover != NULL) {
+        destroy_sprite(sp_btn_130x60_hover);
+        sp_btn_130x60_hover = NULL;
+    }
+    if (sp_btn_100x60_normal != NULL) {
+        destroy_sprite(sp_btn_100x60_normal);
+        sp_btn_100x60_normal = NULL;
+    }
+    if (sp_btn_100x60_hover != NULL) {
+        destroy_sprite(sp_btn_100x60_hover);
+        sp_btn_100x60_hover = NULL;
+    }
+    if (sp_victory_panel != NULL) {
+        destroy_sprite(sp_victory_panel);
+        sp_victory_panel = NULL;
+    }
+    if (sp_death_banner != NULL) {
+        destroy_sprite(sp_death_banner);
+        sp_death_banner = NULL;
     }
 }
 
@@ -449,53 +565,48 @@ void draw_current_state() {
         // 1. Draw Play Button
         bool hover_play = (menu_cursor.x >= play_button.x && menu_cursor.x < play_button.x + play_button.width &&
                            menu_cursor.y >= play_button.y && menu_cursor.y < play_button.y + play_button.height);
-        vg_draw_rectangle(play_button.x, play_button.y, play_button.width, play_button.height,
-                          hover_play ? play_button.hover_color : play_button.base_color);
+        vg_draw_sprite(hover_play ? sp_btn_200x60_hover : sp_btn_200x60_normal, play_button.x, play_button.y);
         text_draw_string(386, 246, "PLAY", 0xFFFFFF);
 
         // 2. Draw Exit Button
         bool hover_exit = (menu_cursor.x >= exit_button.x && menu_cursor.x < exit_button.x + exit_button.width &&
                            menu_cursor.y >= exit_button.y && menu_cursor.y < exit_button.y + exit_button.height);
-        vg_draw_rectangle(exit_button.x, exit_button.y, exit_button.width, exit_button.height,
-                          hover_exit ? exit_button.hover_color : exit_button.base_color);
+        vg_draw_sprite(hover_exit ? sp_btn_200x60_hover : sp_btn_200x60_normal, exit_button.x, exit_button.y);
         text_draw_string(386, 346, "EXIT", 0xFFFFFF);
 
         // 3. Draw Custom Cursor
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     } 
     else if (current_state == STATE_LEVEL_SELECT) {
+        // Draw SELECT LEVEL Title
+        text_draw_string(358, 100, "SELECT LEVEL", 0xFFFFFF);
+
         // Draw Level 1 Button
         bool hover_l1 = (menu_cursor.x >= level1_button.x && menu_cursor.x < level1_button.x + level1_button.width &&
                          menu_cursor.y >= level1_button.y && menu_cursor.y < level1_button.y + level1_button.height);
-        vg_draw_rectangle(level1_button.x, level1_button.y, level1_button.width, level1_button.height,
-                          hover_l1 ? level1_button.hover_color : level1_button.base_color);
+        vg_draw_sprite(hover_l1 ? sp_btn_130x60_hover : sp_btn_130x60_normal, level1_button.x, level1_button.y);
+        text_draw_string(level1_button.x + 41, 246, "LEVEL 1", 0xFFFFFF);
 
         // Draw Level 2 Button
         bool hover_l2 = (menu_cursor.x >= level2_button.x && menu_cursor.x < level2_button.x + level2_button.width &&
                          menu_cursor.y >= level2_button.y && menu_cursor.y < level2_button.y + level2_button.height);
-        vg_draw_rectangle(level2_button.x, level2_button.y, level2_button.width, level2_button.height,
-                          hover_l2 ? level2_button.hover_color : level2_button.base_color);
+        vg_draw_sprite(hover_l2 ? sp_btn_130x60_hover : sp_btn_130x60_normal, level2_button.x, level2_button.y);
+        text_draw_string(level2_button.x + 41, 246, "LEVEL 2", 0xFFFFFF);
 
         // Draw Level 3 Button
         bool hover_l3 = (menu_cursor.x >= level3_button.x && menu_cursor.x < level3_button.x + level3_button.width &&
                          menu_cursor.y >= level3_button.y && menu_cursor.y < level3_button.y + level3_button.height);
-        vg_draw_rectangle(level3_button.x, level3_button.y, level3_button.width, level3_button.height,
-                          hover_l3 ? level3_button.hover_color : level3_button.base_color);
+        vg_draw_sprite(hover_l3 ? sp_btn_130x60_hover : sp_btn_130x60_normal, level3_button.x, level3_button.y);
+        text_draw_string(level3_button.x + 41, 246, "LEVEL 3", 0xFFFFFF);
 
         // Draw Back Button
         bool hover_back = (menu_cursor.x >= back_button.x && menu_cursor.x < back_button.x + back_button.width &&
                            menu_cursor.y >= back_button.y && menu_cursor.y < back_button.y + back_button.height);
-        vg_draw_rectangle(back_button.x, back_button.y, back_button.width, back_button.height,
-                          hover_back ? back_button.hover_color : back_button.base_color);
+        vg_draw_sprite(hover_back ? sp_btn_200x60_hover : sp_btn_200x60_normal, back_button.x, back_button.y);
+        text_draw_string(back_button.x + 86, 346, "BACK", 0xFFFFFF);
 
-        // Draw Custom Crosshair Cursor
-        int cx = menu_cursor.x;
-        int cy = menu_cursor.y;
-        
-        vg_draw_hline(cx - 5, cy, 11, menu_cursor.color);
-        for (int i = -5; i <= 5; i++) {
-            vg_draw_pixel(cx, cy + i, menu_cursor.color);
-        }
+        // Draw Custom Cursor
+        vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     }
     else if (current_state == STATE_GAMEPLAY || current_state == STATE_PAUSE) {
         // 1. Draw Floor (levels[0])
@@ -521,114 +632,151 @@ void draw_current_state() {
             else if (hazards[i].type == HAZARD_WATER) haz_sprite = sp_water;
             else haz_sprite = sp_acid;
 
-            for (int x = hazards[i].bounds.x; x < hazards[i].bounds.x + hazards[i].bounds.width; x += 16) {
-                vg_draw_sprite(haz_sprite, x, hazards[i].bounds.y);
+            if (haz_sprite != NULL) {
+                for (int x = hazards[i].bounds.x; x < hazards[i].bounds.x + hazards[i].bounds.width; x += 16) {
+                    vg_draw_sprite(haz_sprite, x, hazards[i].bounds.y);
+                }
+            } else {
+                uint32_t color = 0x00FF00; // Green for Acid
+                if (hazards[i].type == HAZARD_LAVA) color = 0xFF0000;
+                else if (hazards[i].type == HAZARD_WATER) color = 0x0000FF;
+                vg_draw_rectangle(hazards[i].bounds.x, hazards[i].bounds.y, hazards[i].bounds.width, hazards[i].bounds.height, color);
             }
         }
 
-        // 1.6. Draw Pressure Plates
+        // 1.6. Draw Pressure Plates (Using unpressed/pressed XPM sprites)
         for (int i = 0; i < num_plates; i++) {
-            uint32_t color = plates[i].pressed ? 0xFFFF00 : plates[i].color; // Yellow when pressed
-            vg_draw_rectangle(plates[i].bounds.x, plates[i].bounds.y, plates[i].bounds.width, plates[i].bounds.height, color);
+            Sprite *plate_sprite = plates[i].pressed ? sp_plate_pressed : sp_plate_unpressed;
+            if (plate_sprite != NULL) {
+                vg_draw_sprite(plate_sprite, plates[i].bounds.x, plates[i].bounds.y);
+            } else {
+                uint32_t color = plates[i].pressed ? 0x00FF00 : plates[i].color;
+                vg_draw_rectangle(plates[i].bounds.x, plates[i].bounds.y, plates[i].bounds.width, plates[i].bounds.height, color);
+            }
         }
 
-        // 1.7. Draw Doors
+        // 1.7. Draw Doors (Using 20x20 XPM block repeated vertically)
         for (int i = 0; i < num_doors; i++) {
             if (!doors[i].open) {
-                vg_draw_rectangle(doors[i].bounds.x, doors[i].bounds.y, doors[i].bounds.width, doors[i].bounds.height, doors[i].color);
+                if (sp_door_tile != NULL) {
+                    for (int y = doors[i].bounds.y; y < doors[i].bounds.y + doors[i].bounds.height; y += 20) {
+                        vg_draw_sprite(sp_door_tile, doors[i].bounds.x, y);
+                    }
+                } else {
+                    vg_draw_rectangle(doors[i].bounds.x, doors[i].bounds.y, doors[i].bounds.width, doors[i].bounds.height, doors[i].color);
+                }
             }
         }
 
-        // 1.8. Draw Keys
+        // 1.8. Draw Keys (Using red/blue key XPM sprites)
         for (int i = 0; i < num_keys; i++) {
             if (!keys[i].collected) {
-                vg_draw_circle(keys[i].x, keys[i].y, keys[i].radius, keys[i].color);
+                if (keys[i].color == 0xFFFF00) {
+                    if (sp_key_red != NULL) {
+                        vg_draw_sprite(sp_key_red, keys[i].x - 8, keys[i].y - 8);
+                    } else {
+                        vg_draw_circle(keys[i].x, keys[i].y, keys[i].radius, keys[i].color);
+                    }
+                } else {
+                    if (sp_key_blue != NULL) {
+                        vg_draw_sprite(sp_key_blue, keys[i].x - 8, keys[i].y - 8);
+                    } else {
+                        vg_draw_circle(keys[i].x, keys[i].y, keys[i].radius, keys[i].color);
+                    }
+                }
             }
         }
 
         // 2. Draw Exit Zone (Exit door)
         for (int y = exit_y; y < exit_y + exit_height; y += 16) {
             for (int x = exit_x; x < exit_x + exit_width; x += 16) {
-                vg_draw_sprite(sp_exit_door, x, y);
+                if (sp_exit_door != NULL) {
+                    vg_draw_sprite(sp_exit_door, x, y);
+                } else {
+                    vg_draw_rectangle(x, y, 16, 16, 0xFFFF00);
+                }
             }
         }
 
         // 3. Draw Players (Scaled by 2)
-        vg_draw_sprite_scaled(sp_fireboy, p1.x - 16, p1.y - 16, 2);
-        vg_draw_sprite_scaled(sp_watergirl, p2.x - 16, p2.y - 16, 2);
+        if (sp_watergirl != NULL) {
+            vg_draw_sprite_scaled(sp_watergirl, p1.x - 16, p1.y - 16, 2);
+        } else {
+            vg_draw_circle(p1.x, p1.y, p1.radius, p1.color);
+        }
+        if (sp_fireboy != NULL) {
+            vg_draw_sprite_scaled(sp_fireboy, p2.x - 16, p2.y - 16, 2);
+        } else {
+            vg_draw_circle(p2.x, p2.y, p2.radius, p2.color);
+        }
 
         // 4. Draw Death Banner if any player died
         if (p1.dead || p2.dead) {
-            vg_draw_rectangle(0, 0, SCREEN_WIDTH, 40, 0xFF0000);
+            vg_draw_sprite(sp_death_banner, 0, 0);
             text_draw_string(307, 16, "PLAYER DIED! PRESS 'R' TO RETRY", 0xFFFFFF);
         }
 
         // Draw Pause Menu overlay if game is paused
         if (current_state == STATE_PAUSE) {
-            // Draw Pause Box (Dark Gray container box)
-            vg_draw_rectangle(250, 150, 300, 300, 0x222222);
+            // Draw Pause Box using the victory panel
+            vg_draw_sprite(sp_victory_panel, 200, 150);
 
             text_draw_string(367, 175, "GAME PAUSED", 0x00FFFF); // Centered cyan title
 
             // 1. Resume Button
             bool hover_resume = (menu_cursor.x >= pause_resume_button.x && menu_cursor.x < pause_resume_button.x + pause_resume_button.width &&
                                  menu_cursor.y >= pause_resume_button.y && menu_cursor.y < pause_resume_button.y + pause_resume_button.height);
-            vg_draw_rectangle(pause_resume_button.x, pause_resume_button.y, pause_resume_button.width, pause_resume_button.height,
-                              hover_resume ? pause_resume_button.hover_color : pause_resume_button.base_color);
-            text_draw_string(382, pause_resume_button.y + 18, "RESUME", 0xFFFFFF);
+            vg_draw_sprite(hover_resume ? sp_btn_200x50_hover : sp_btn_200x50_normal, pause_resume_button.x, pause_resume_button.y);
+            text_draw_string(380, pause_resume_button.y + 21, "RESUME", 0xFFFFFF);
 
             // 2. Restart Button
             bool hover_restart = (menu_cursor.x >= pause_restart_button.x && menu_cursor.x < pause_restart_button.x + pause_restart_button.width &&
                                   menu_cursor.y >= pause_restart_button.y && menu_cursor.y < pause_restart_button.y + pause_restart_button.height);
-            vg_draw_rectangle(pause_restart_button.x, pause_restart_button.y, pause_restart_button.width, pause_restart_button.height,
-                              hover_restart ? pause_restart_button.hover_color : pause_restart_button.base_color);
-            text_draw_string(379, pause_restart_button.y + 18, "RESTART", 0xFFFFFF);
+            vg_draw_sprite(hover_restart ? sp_btn_200x50_hover : sp_btn_200x50_normal, pause_restart_button.x, pause_restart_button.y);
+            text_draw_string(376, pause_restart_button.y + 21, "RESTART", 0xFFFFFF);
 
             // 3. Main Menu Button
             bool hover_menu = (menu_cursor.x >= pause_menu_button.x && menu_cursor.x < pause_menu_button.x + pause_menu_button.width &&
                                menu_cursor.y >= pause_menu_button.y && menu_cursor.y < pause_menu_button.y + pause_menu_button.height);
-            vg_draw_rectangle(pause_menu_button.x, pause_menu_button.y, pause_menu_button.width, pause_menu_button.height,
-                              hover_menu ? pause_menu_button.hover_color : pause_menu_button.base_color);
-            text_draw_string(373, pause_menu_button.y + 18, "MAIN MENU", 0xFFFFFF);
+            vg_draw_sprite(hover_menu ? sp_btn_200x50_hover : sp_btn_200x50_normal, pause_menu_button.x, pause_menu_button.y);
+            text_draw_string(369, pause_menu_button.y + 21, "MAIN MENU", 0xFFFFFF);
 
             // Draw Custom Cursor on top of pause overlay
             vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
         }
     } 
     else if (current_state == STATE_GAME_OVER) {
-        // Draw Game Over Screen (Gray container box)
-        vg_draw_rectangle(200, 150, 400, 300, 0x333333); // Container Box
+        // Draw Game Over Screen using victory panel
+        vg_draw_sprite(sp_victory_panel, 200, 150);
 
         text_draw_string(370, 200, "VICTORY!", 0x00FF00);
 
-        // Draw a central Victory Box (Gold colored rectangle) to indicate victory (with hover highlight)
+        // Draw a central Victory Box XPM
         bool hover_victory = (menu_cursor.x >= 350 && menu_cursor.x < 450 &&
                               menu_cursor.y >= 270 && menu_cursor.y < 330);
-        vg_draw_rectangle(350, 270, 100, 60, hover_victory ? 0xFFD700 : 0xD4AF37);
-        text_draw_string(386, 296, "MENU", 0x000000);
+        vg_draw_sprite(hover_victory ? sp_btn_100x60_hover : sp_btn_100x60_normal, 350, 270);
+        text_draw_string(386, 296, "MENU", 0xFFFFFF);
 
         // Draw Custom Cursor in game over screen
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     }
     else if (current_state == STATE_LEVEL_COMPLETE) {
-        // Draw Level Complete Screen (Gray container box)
-        vg_draw_rectangle(180, 150, 440, 300, 0x333333); // Container Box
+        // Draw Level Complete Screen using victory panel
+        vg_draw_sprite(sp_victory_panel, 200, 150);
 
-        text_draw_string(352, 200, "LEVEL COMPLETED!", 0x00FF00);
+        text_draw_string(352, 175, "LEVEL COMPLETED!", 0x00FF00);
 
         // Next Level Button
         bool hover_next = (menu_cursor.x >= next_level_button.x && menu_cursor.x < next_level_button.x + next_level_button.width &&
                            menu_cursor.y >= next_level_button.y && menu_cursor.y < next_level_button.y + next_level_button.height);
-        vg_draw_rectangle(next_level_button.x, next_level_button.y, next_level_button.width, next_level_button.height,
-                          hover_next ? next_level_button.hover_color : next_level_button.base_color);
-        text_draw_string(265, 321, "NEXT LEVEL", 0xFFFFFF);
+        vg_draw_sprite(hover_next ? sp_btn_200x50_hover : sp_btn_200x50_normal, next_level_button.x, next_level_button.y);
+        text_draw_string(365, next_level_button.y + 21, "NEXT LEVEL", 0xFFFFFF);
 
         // Main Menu Button
         bool hover_menu = (menu_cursor.x >= lc_menu_button.x && menu_cursor.x < lc_menu_button.x + lc_menu_button.width &&
                            menu_cursor.y >= lc_menu_button.y && menu_cursor.y < lc_menu_button.y + lc_menu_button.height);
-        vg_draw_rectangle(lc_menu_button.x, lc_menu_button.y, lc_menu_button.width, lc_menu_button.height,
-                          hover_menu ? lc_menu_button.hover_color : lc_menu_button.base_color);
-        text_draw_string(478, 321, "MAIN MENU", 0xFFFFFF);
+        vg_draw_sprite(hover_menu ? sp_btn_200x50_hover : sp_btn_200x50_normal, lc_menu_button.x, lc_menu_button.y);
+        text_draw_string(369, lc_menu_button.y + 21, "MAIN MENU", 0xFFFFFF);
 
         // Draw Custom Cursor
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
