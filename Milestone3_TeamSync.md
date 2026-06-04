@@ -41,6 +41,12 @@
     - Configured the keyboard `ESC` key break code to toggle between gameplay and pause modes, halting physical updates.
     - Integrated mouse packet updates to support cursor tracking and click selections on the pause panel.
     - Optimized player spawning coordinates on Level 3 (`p1_start_x=35`, `p2_start_x=65`) to eliminate Platform 0 collision overlaps on respawn/load.
+  - **Issue #20 (RTC and Game Timer) and Issue #21 (Leaderboard) are 100% COMPLETE**:
+    - Integrated low-level RTC driver to read BCD/binary registers (sec, min, hour, day, month, year) with UIP polling support.
+    - Implemented a visual MM:SS level timer that ticks at 60 Hz during gameplay.
+    - Added a file-based leaderboard system saving the top 5 fastest run times in `/home/lcom/labs/project/leaderboard.txt`.
+    - Added keyboard input on the victory screen allowing players to type 3-letter initials (with backspace correction) and save their score.
+    - Added a Leaderboard screen displaying ranks, initials, total game completion time, and exact RTC timestamps, accessible via the new main menu button.
 
 ---
 

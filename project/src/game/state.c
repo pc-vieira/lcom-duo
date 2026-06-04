@@ -6,6 +6,7 @@
 #include "text_renderer.h"
 #include "map_loader.h"
 #include "rtc.h"
+#include "leaderboard.h"
 
 static GameState current_state = STATE_MENU;
 static bool game_running = true;
@@ -14,6 +15,8 @@ static Player p1;
 static Player p2;
 static Button play_button;
 static Button exit_button;
+static Button leaderboard_button; // Added
+static Button lb_back_button;      // Added
 static Button level1_button;
 static Button level2_button;
 static Button level3_button;
@@ -25,8 +28,14 @@ static Button pause_restart_button;
 static Button pause_menu_button;
 static int selected_level = 1;
 
+// Time & Leaderboard state
 static int game_time_elapsed_secs = 0;
 static int timer_tick_counter = 0;
+static int total_game_time = 0;
+static char player_name[4] = "";
+static int player_name_len = 0;
+static LeaderboardEntry leaderboard_cache[MAX_LEADERBOARD_ENTRIES];
+static int num_leaderboard_entries = 0;
 
 static AABB levels[MAX_AABBS];
 static int num_levels = 4;
@@ -71,18 +80,36 @@ void init_game_state() {
 
     // Main Menu Buttons
     play_button.x = SCREEN_WIDTH / 2 - 100;
-    play_button.y = SCREEN_HEIGHT / 2 - 80;
+    play_button.y = 200;
     play_button.width = 200;
     play_button.height = 60;
     play_button.base_color = 0x008800;  // Dark Green
     play_button.hover_color = 0x00FF00; // Bright Green
 
+    leaderboard_button.x = SCREEN_WIDTH / 2 - 100;
+    leaderboard_button.y = 280;
+    leaderboard_button.width = 200;
+    leaderboard_button.height = 60;
+    leaderboard_button.base_color = 0x004488;  // Dark Blue
+    leaderboard_button.hover_color = 0x0066CC; // Bright Blue
+
     exit_button.x = SCREEN_WIDTH / 2 - 100;
-    exit_button.y = SCREEN_HEIGHT / 2 + 20;
+    exit_button.y = 360;
     exit_button.width = 200;
     exit_button.height = 60;
     exit_button.base_color = 0x880000;  // Dark Red
     exit_button.hover_color = 0xFF0000; // Bright Red
+
+    // Leaderboard Back Button
+    lb_back_button.x = SCREEN_WIDTH / 2 - 100;
+    lb_back_button.y = 500;
+    lb_back_button.width = 200;
+    lb_back_button.height = 60;
+    lb_back_button.base_color = 0x880000;  // Dark Red
+    lb_back_button.hover_color = 0xFF0000; // Bright Red
+
+    // Load leaderboard cache
+    leaderboard_load(leaderboard_cache, &num_leaderboard_entries);
 
     // Pre-load all sprite assets
     if (sp_fireboy == NULL) {
@@ -336,10 +363,13 @@ void update_game_state_tick(InputState *in) {
             }
 
             if (all_keys_collected) {
+                total_game_time += game_time_elapsed_secs;
                 if (selected_level < 3) {
                     current_state = STATE_LEVEL_COMPLETE;
                 } else {
                     current_state = STATE_GAME_OVER;
+                    player_name[0] = '\0';
+                    player_name_len = 0;
                 }
             }
         }
@@ -347,7 +377,7 @@ void update_game_state_tick(InputState *in) {
 }
 
 void update_game_state_mouse(struct packet *pp) {
-    if (current_state == STATE_MENU || current_state == STATE_LEVEL_SELECT || current_state == STATE_GAME_OVER || current_state == STATE_LEVEL_COMPLETE || current_state == STATE_PAUSE) {
+    if (current_state == STATE_MENU || current_state == STATE_LEVEL_SELECT || current_state == STATE_GAME_OVER || current_state == STATE_LEVEL_COMPLETE || current_state == STATE_PAUSE || current_state == STATE_LEADERBOARD) {
         // Update menu cursor coordinates based on packet deltas with 1.5x sensitivity
         menu_cursor.x += (pp->delta_x * 3) / 2;
         // Y delta is positive upwards, graphic screen coordinate is positive downwards
@@ -369,6 +399,13 @@ void update_game_state_mouse(struct packet *pp) {
                 
                 current_state = STATE_LEVEL_SELECT;
             }
+            // Check if Leaderboard button is clicked
+            else if (menu_cursor.x >= leaderboard_button.x && menu_cursor.x < leaderboard_button.x + leaderboard_button.width &&
+                     menu_cursor.y >= leaderboard_button.y && menu_cursor.y < leaderboard_button.y + leaderboard_button.height) {
+                // Refresh leaderboard cache
+                leaderboard_load(leaderboard_cache, &num_leaderboard_entries);
+                current_state = STATE_LEADERBOARD;
+            }
             // Check if Exit button is clicked
             else if (menu_cursor.x >= exit_button.x && menu_cursor.x < exit_button.x + exit_button.width &&
                      menu_cursor.y >= exit_button.y && menu_cursor.y < exit_button.y + exit_button.height) {
@@ -381,18 +418,21 @@ void update_game_state_mouse(struct packet *pp) {
             // Check if Level 1 is clicked
             if (menu_cursor.x >= level1_button.x && menu_cursor.x < level1_button.x + level1_button.width &&
                 menu_cursor.y >= level1_button.y && menu_cursor.y < level1_button.y + level1_button.height) {
+                total_game_time = 0;
                 load_level(1);
                 current_state = STATE_GAMEPLAY;
             }
             // Check if Level 2 is clicked
             else if (menu_cursor.x >= level2_button.x && menu_cursor.x < level2_button.x + level2_button.width &&
                      menu_cursor.y >= level2_button.y && menu_cursor.y < level2_button.y + level2_button.height) {
+                total_game_time = 0;
                 load_level(2);
                 current_state = STATE_GAMEPLAY;
             }
             // Check if Level 3 is clicked
             else if (menu_cursor.x >= level3_button.x && menu_cursor.x < level3_button.x + level3_button.width &&
                      menu_cursor.y >= level3_button.y && menu_cursor.y < level3_button.y + level3_button.height) {
+                total_game_time = 0;
                 load_level(3);
                 current_state = STATE_GAMEPLAY;
             }
@@ -404,10 +444,12 @@ void update_game_state_mouse(struct packet *pp) {
         }
     }
     else if (current_state == STATE_GAME_OVER) {
-        // Click on victory button (gold box: x=350, y=270, w=100, h=60) returns to menu
+        // Typing/Enter handles game over state, no menu cursor clicks
+    }
+    else if (current_state == STATE_LEADERBOARD) {
         if (pp->lb) {
-            if (menu_cursor.x >= 350 && menu_cursor.x < 450 &&
-                menu_cursor.y >= 270 && menu_cursor.y < 330) {
+            if (menu_cursor.x >= lb_back_button.x && menu_cursor.x < lb_back_button.x + lb_back_button.width &&
+                menu_cursor.y >= lb_back_button.y && menu_cursor.y < lb_back_button.y + lb_back_button.height) {
                 current_state = STATE_MENU;
             }
         }
@@ -464,17 +506,24 @@ void draw_current_state() {
         bool hover_play = (menu_cursor.x >= play_button.x && menu_cursor.x < play_button.x + play_button.width &&
                            menu_cursor.y >= play_button.y && menu_cursor.y < play_button.y + play_button.height);
         vg_draw_rectangle(play_button.x, play_button.y, play_button.width, play_button.height,
-                          hover_play ? play_button.hover_color : play_button.base_color);
-        text_draw_string(386, 246, "PLAY", 0xFFFFFF);
+                           hover_play ? play_button.hover_color : play_button.base_color);
+        text_draw_string(386, play_button.y + 26, "PLAY", 0xFFFFFF);
 
-        // 2. Draw Exit Button
+        // 2. Draw Leaderboard Button
+        bool hover_lb = (menu_cursor.x >= leaderboard_button.x && menu_cursor.x < leaderboard_button.x + leaderboard_button.width &&
+                         menu_cursor.y >= leaderboard_button.y && menu_cursor.y < leaderboard_button.y + leaderboard_button.height);
+        vg_draw_rectangle(leaderboard_button.x, leaderboard_button.y, leaderboard_button.width, leaderboard_button.height,
+                          hover_lb ? leaderboard_button.hover_color : leaderboard_button.base_color);
+        text_draw_string(358, leaderboard_button.y + 26, "LEADERBOARD", 0xFFFFFF);
+
+        // 3. Draw Exit Button
         bool hover_exit = (menu_cursor.x >= exit_button.x && menu_cursor.x < exit_button.x + exit_button.width &&
                            menu_cursor.y >= exit_button.y && menu_cursor.y < exit_button.y + exit_button.height);
         vg_draw_rectangle(exit_button.x, exit_button.y, exit_button.width, exit_button.height,
                           hover_exit ? exit_button.hover_color : exit_button.base_color);
-        text_draw_string(386, 346, "EXIT", 0xFFFFFF);
+        text_draw_string(386, exit_button.y + 26, "EXIT", 0xFFFFFF);
 
-        // 3. Draw Custom Cursor
+        // 4. Draw Custom Cursor
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     } 
     else if (current_state == STATE_LEVEL_SELECT) {
@@ -593,21 +642,21 @@ void draw_current_state() {
             bool hover_resume = (menu_cursor.x >= pause_resume_button.x && menu_cursor.x < pause_resume_button.x + pause_resume_button.width &&
                                  menu_cursor.y >= pause_resume_button.y && menu_cursor.y < pause_resume_button.y + pause_resume_button.height);
             vg_draw_rectangle(pause_resume_button.x, pause_resume_button.y, pause_resume_button.width, pause_resume_button.height,
-                              hover_resume ? pause_resume_button.hover_color : pause_resume_button.base_color);
+                               hover_resume ? pause_resume_button.hover_color : pause_resume_button.base_color);
             text_draw_string(382, pause_resume_button.y + 18, "RESUME", 0xFFFFFF);
 
             // 2. Restart Button
             bool hover_restart = (menu_cursor.x >= pause_restart_button.x && menu_cursor.x < pause_restart_button.x + pause_restart_button.width &&
                                   menu_cursor.y >= pause_restart_button.y && menu_cursor.y < pause_restart_button.y + pause_restart_button.height);
             vg_draw_rectangle(pause_restart_button.x, pause_restart_button.y, pause_restart_button.width, pause_restart_button.height,
-                              hover_restart ? pause_restart_button.hover_color : pause_restart_button.base_color);
+                               hover_restart ? pause_restart_button.hover_color : pause_restart_button.base_color);
             text_draw_string(379, pause_restart_button.y + 18, "RESTART", 0xFFFFFF);
 
             // 3. Main Menu Button
             bool hover_menu = (menu_cursor.x >= pause_menu_button.x && menu_cursor.x < pause_menu_button.x + pause_menu_button.width &&
                                menu_cursor.y >= pause_menu_button.y && menu_cursor.y < pause_menu_button.y + pause_menu_button.height);
             vg_draw_rectangle(pause_menu_button.x, pause_menu_button.y, pause_menu_button.width, pause_menu_button.height,
-                              hover_menu ? pause_menu_button.hover_color : pause_menu_button.base_color);
+                               hover_menu ? pause_menu_button.hover_color : pause_menu_button.base_color);
             text_draw_string(373, pause_menu_button.y + 18, "MAIN MENU", 0xFFFFFF);
 
             // Draw Custom Cursor on top of pause overlay
@@ -616,15 +665,24 @@ void draw_current_state() {
     } 
     else if (current_state == STATE_GAME_OVER) {
         // Draw Game Over Screen (Gray container box)
-        vg_draw_rectangle(200, 150, 400, 300, 0x333333); // Container Box
+        vg_draw_rectangle(200, 130, 400, 340, 0x333333); // Container Box
 
-        text_draw_string(370, 200, "VICTORY!", 0x00FF00);
+        text_draw_string(370, 160, "VICTORY!", 0x00FF00);
 
-        // Draw a central Victory Box (Gold colored rectangle) to indicate victory (with hover highlight)
-        bool hover_victory = (menu_cursor.x >= 350 && menu_cursor.x < 450 &&
-                              menu_cursor.y >= 270 && menu_cursor.y < 330);
-        vg_draw_rectangle(350, 270, 100, 60, hover_victory ? 0xFFD700 : 0xD4AF37);
-        text_draw_string(386, 296, "MENU", 0x000000);
+        char final_time_str[32];
+        sprintf(final_time_str, "FINAL TIME: %02d:%02d", total_game_time / 60, total_game_time % 60);
+        text_draw_string(320, 210, final_time_str, 0xFFFFFF);
+
+        text_draw_string(290, 260, "ENTER NAME (3 CHARS):", 0xFFFFFF);
+
+        char name_display[16];
+        sprintf(name_display, "%c  %c  %c", 
+                player_name_len > 0 ? player_name[0] : '_',
+                player_name_len > 1 ? player_name[1] : '_',
+                player_name_len > 2 ? player_name[2] : '_');
+        text_draw_string(380, 310, name_display, 0x00FFFF);
+
+        text_draw_string(307, 380, "PRESS ENTER TO SAVE", 0xFFFF00);
 
         // Draw Custom Cursor in game over screen
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
@@ -640,14 +698,47 @@ void draw_current_state() {
                            menu_cursor.y >= next_level_button.y && menu_cursor.y < next_level_button.y + next_level_button.height);
         vg_draw_rectangle(next_level_button.x, next_level_button.y, next_level_button.width, next_level_button.height,
                           hover_next ? next_level_button.hover_color : next_level_button.base_color);
-        text_draw_string(265, 321, "NEXT LEVEL", 0xFFFFFF);
+        text_draw_string(265, next_level_button.y + 21, "NEXT LEVEL", 0xFFFFFF);
 
         // Main Menu Button
         bool hover_menu = (menu_cursor.x >= lc_menu_button.x && menu_cursor.x < lc_menu_button.x + lc_menu_button.width &&
                            menu_cursor.y >= lc_menu_button.y && menu_cursor.y < lc_menu_button.y + lc_menu_button.height);
         vg_draw_rectangle(lc_menu_button.x, lc_menu_button.y, lc_menu_button.width, lc_menu_button.height,
                           hover_menu ? lc_menu_button.hover_color : lc_menu_button.base_color);
-        text_draw_string(478, 321, "MAIN MENU", 0xFFFFFF);
+        text_draw_string(478, lc_menu_button.y + 21, "MAIN MENU", 0xFFFFFF);
+
+        // Draw Custom Cursor
+        vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
+    }
+    else if (current_state == STATE_LEADERBOARD) {
+        // Draw Leaderboard Screen
+        vg_draw_rectangle(120, 60, 560, 480, 0x222222); // Container Box
+
+        text_draw_string(280, 90, "LEADERBOARD / HIGH SCORES", 0xFFFF00);
+
+        text_draw_string(160, 140, "RANK  NAME   TIME       DATE / TIME", 0x00FFFF);
+
+        for (int i = 0; i < num_leaderboard_entries; i++) {
+            char entry_str[64];
+            sprintf(entry_str, " #%d    %s    %02d:%02d    %02d/%02d/20%02d  %02d:%02d", 
+                    i + 1, 
+                    leaderboard_cache[i].name, 
+                    leaderboard_cache[i].time_secs / 60, 
+                    leaderboard_cache[i].time_secs % 60, 
+                    leaderboard_cache[i].day, 
+                    leaderboard_cache[i].month, 
+                    leaderboard_cache[i].year, 
+                    leaderboard_cache[i].hour, 
+                    leaderboard_cache[i].min);
+            text_draw_string(160, 180 + i * 45, entry_str, 0xFFFFFF);
+        }
+
+        // Back Button
+        bool hover_back = (menu_cursor.x >= lb_back_button.x && menu_cursor.x < lb_back_button.x + lb_back_button.width &&
+                           menu_cursor.y >= lb_back_button.y && menu_cursor.y < lb_back_button.y + lb_back_button.height);
+        vg_draw_rectangle(lb_back_button.x, lb_back_button.y, lb_back_button.width, lb_back_button.height,
+                          hover_back ? lb_back_button.hover_color : lb_back_button.base_color);
+        text_draw_string(386, lb_back_button.y + 26, "BACK", 0xFFFFFF);
 
         // Draw Custom Cursor
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
@@ -664,4 +755,51 @@ void set_current_state(GameState state) {
 
 bool is_game_running() {
     return game_running;
+}
+
+static char scancode_to_char(uint16_t scancode) {
+    switch (scancode) {
+        case 0x1E: return 'A'; case 0x30: return 'B'; case 0x2E: return 'C';
+        case 0x20: return 'D'; case 0x12: return 'E'; case 0x21: return 'F';
+        case 0x22: return 'G'; case 0x23: return 'H'; case 0x17: return 'I';
+        case 0x24: return 'J'; case 0x25: return 'K'; case 0x26: return 'L';
+        case 0x32: return 'M'; case 0x31: return 'N'; case 0x18: return 'O';
+        case 0x19: return 'P'; case 0x10: return 'Q'; case 0x13: return 'R';
+        case 0x1F: return 'S'; case 0x14: return 'T'; case 0x16: return 'U';
+        case 0x2F: return 'V'; case 0x11: return 'W'; case 0x2D: return 'X';
+        case 0x15: return 'Y'; case 0x2C: return 'Z';
+        default: return 0;
+    }
+}
+
+void handle_menu_kbd(uint16_t scancode) {
+    if (current_state == STATE_GAME_OVER) {
+        // Ignore break codes (high bit set)
+        if (scancode & BIT(7)) return;
+
+        if (scancode == 0x0E) { // Backspace
+            if (player_name_len > 0) {
+                player_name_len--;
+                player_name[player_name_len] = '\0';
+            }
+        }
+        else if (scancode == 0x1C) { // Enter
+            if (player_name_len == 3) {
+                // Save to leaderboard
+                leaderboard_add_entry(player_name, total_game_time);
+                // Refresh leaderboard cache
+                leaderboard_load(leaderboard_cache, &num_leaderboard_entries);
+                // Transition to leaderboard screen
+                current_state = STATE_LEADERBOARD;
+            }
+        }
+        else {
+            char c = scancode_to_char(scancode);
+            if (c != 0 && player_name_len < 3) {
+                player_name[player_name_len] = c;
+                player_name_len++;
+                player_name[player_name_len] = '\0';
+            }
+        }
+    }
 }
