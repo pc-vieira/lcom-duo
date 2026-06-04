@@ -15,7 +15,8 @@ typedef enum {
     STATE_GAMEPLAY,
     STATE_LEVEL_COMPLETE,
     STATE_PAUSE,
-    STATE_GAME_OVER
+    STATE_GAME_OVER,
+    STATE_LEADERBOARD
 } GameState;
 
 // Simple structure for a rectangular button
@@ -96,5 +97,12 @@ void set_current_state(GameState state);
  * @return true if running, false if exited
  */
 bool is_game_running();
+
+/**
+ * @brief Handles keyboard input when in menus/game over screen
+ * 
+ * @param scancode The make code of the key pressed
+ */
+void handle_menu_kbd(uint16_t scancode);
 
 #endif // _LCOM_STATE_H_

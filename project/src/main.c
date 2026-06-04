@@ -84,6 +84,15 @@ int(proj_main_loop)(int argc, char *argv[]) {
         if (msg.m_notify.interrupts & timer_irq_set) {
           timer_int_handler();
 
+          if (get_current_state() != STATE_GAMEPLAY) {
+            input.p1_move_left = false;
+            input.p1_move_right = false;
+            input.p1_jump = false;
+            input.p2_move_left = false;
+            input.p2_move_right = false;
+            input.p2_jump = false;
+          }
+
           update_game_state_tick(&input);
 
           clear_buffer();
@@ -120,10 +129,14 @@ int(proj_main_loop)(int argc, char *argv[]) {
               } else {
                 set_current_state(STATE_MENU);
               }
-            } else if (full_scancode == 0x13) { // R make code
+            } else if (full_scancode == 0x13 && get_current_state() == STATE_GAMEPLAY) { // R make code in gameplay
               reset_current_level();
             } else {
-              update_kbd_controls(&input, full_scancode);
+              if (get_current_state() == STATE_GAMEPLAY) {
+                update_kbd_controls(&input, full_scancode);
+              } else {
+                handle_menu_kbd(full_scancode);
+              }
             }
           }
         }
@@ -136,7 +149,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
               struct packet pp;
               mouse_parse_packet(mouse_bytes, &pp);
               
-              if (get_current_state() == STATE_MENU || get_current_state() == STATE_LEVEL_SELECT || get_current_state() == STATE_GAME_OVER || get_current_state() == STATE_LEVEL_COMPLETE || get_current_state() == STATE_PAUSE) {
+              if (get_current_state() == STATE_MENU || get_current_state() == STATE_LEVEL_SELECT || get_current_state() == STATE_GAME_OVER || get_current_state() == STATE_LEVEL_COMPLETE || get_current_state() == STATE_PAUSE || get_current_state() == STATE_LEADERBOARD) {
                 update_game_state_mouse(&pp);
               } else if (get_current_state() == STATE_GAMEPLAY) {
                 update_mouse_controls(&input, &pp);
