@@ -710,14 +710,14 @@ void draw_current_state() {
             }
         }
 
-        // 3. Draw Players (Scaled by 2, Flipped based on movement direction)
+        // 3. Draw Players (Scaled by 2, Flipped based on movement direction, Grayscale on death)
         if (sp_watergirl != NULL) {
-            vg_draw_sprite_scaled_flipped(sp_watergirl, p1.x - 16, p1.y - 16, 2, p1_facing_left);
+            vg_draw_sprite_scaled_flipped(sp_watergirl, p1.x - 16, p1.y - 16, 2, p1_facing_left, p1.dead);
         } else {
             vg_draw_circle(p1.x, p1.y, p1.radius, p1.color);
         }
         if (sp_fireboy != NULL) {
-            vg_draw_sprite_scaled_flipped(sp_fireboy, p2.x - 16, p2.y - 16, 2, p2_facing_left);
+            vg_draw_sprite_scaled_flipped(sp_fireboy, p2.x - 16, p2.y - 16, 2, p2_facing_left, p2.dead);
         } else {
             vg_draw_circle(p2.x, p2.y, p2.radius, p2.color);
         }

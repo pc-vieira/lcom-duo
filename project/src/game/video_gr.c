@@ -136,7 +136,7 @@ int vg_draw_sprite_scaled(Sprite *sprite, uint16_t x, uint16_t y, uint8_t scale)
     return 0;
 }
 
-int vg_draw_sprite_scaled_flipped(Sprite *sprite, uint16_t x, uint16_t y, uint8_t scale, bool flipped) {
+int vg_draw_sprite_scaled_flipped(Sprite *sprite, uint16_t x, uint16_t y, uint8_t scale, bool flipped, bool gray) {
     if (sprite == NULL || sprite->map == NULL) return 1;
 
     uint32_t trans_color = xpm_transparency_color(XPM_8_8_8_8);
@@ -145,6 +145,13 @@ int vg_draw_sprite_scaled_flipped(Sprite *sprite, uint16_t x, uint16_t y, uint8_
         for (int j = 0; j < sprite->width; j++) {
             uint32_t color = sprite->map[i * sprite->width + j];
             if (color != trans_color) {
+                if (gray) {
+                    uint8_t r = (color >> 16) & 0xFF;
+                    uint8_t g = (color >> 8) & 0xFF;
+                    uint8_t b = color & 0xFF;
+                    uint8_t gray_val = (r * 299 + g * 587 + b * 114) / 1000;
+                    color = (gray_val << 16) | (gray_val << 8) | gray_val;
+                }
                 int draw_j = flipped ? (sprite->width - 1 - j) : j;
                 for (int dy = 0; dy < scale; dy++) {
                     for (int dx = 0; dx < scale; dx++) {
