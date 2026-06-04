@@ -142,17 +142,20 @@ int(proj_main_loop)(int argc, char *argv[]) {
         }
 
         if (msg.m_notify.interrupts & mouse_irq_set) {
-          mouse_ih();
-          if (!mouse_has_error()) {
-            uint8_t byte = mouse_get_byte();
-            if (mouse_process_byte(mouse_bytes, &mouse_idx, byte)) {
-              struct packet pp;
-              mouse_parse_packet(mouse_bytes, &pp);
-              
-              if (get_current_state() == STATE_MENU || get_current_state() == STATE_LEVEL_SELECT || get_current_state() == STATE_GAME_OVER || get_current_state() == STATE_LEVEL_COMPLETE || get_current_state() == STATE_PAUSE || get_current_state() == STATE_LEADERBOARD) {
-                update_game_state_mouse(&pp);
-              } else if (get_current_state() == STATE_GAMEPLAY) {
-                update_mouse_controls(&input, &pp);
+          uint8_t status_reg;
+          while (kbc_read_status(&status_reg) == 0 && (status_reg & 0x01) && (status_reg & 0x20)) {
+            mouse_ih();
+            if (!mouse_has_error()) {
+              uint8_t byte = mouse_get_byte();
+              if (mouse_process_byte(mouse_bytes, &mouse_idx, byte)) {
+                struct packet pp;
+                mouse_parse_packet(mouse_bytes, &pp);
+                
+                if (get_current_state() == STATE_MENU || get_current_state() == STATE_LEVEL_SELECT || get_current_state() == STATE_GAME_OVER || get_current_state() == STATE_LEVEL_COMPLETE || get_current_state() == STATE_PAUSE || get_current_state() == STATE_LEADERBOARD) {
+                  update_game_state_mouse(&pp);
+                } else if (get_current_state() == STATE_GAMEPLAY) {
+                  update_mouse_controls(&input, &pp);
+                }
               }
             }
           }
