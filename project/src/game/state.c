@@ -15,8 +15,8 @@ static Player p1;
 static Player p2;
 static Button play_button;
 static Button exit_button;
-static Button leaderboard_button; // Added
-static Button lb_back_button;      // Added
+static Button leaderboard_button;
+static Button lb_back_button;     
 static Button level1_button;
 static Button level2_button;
 static Button back_button;

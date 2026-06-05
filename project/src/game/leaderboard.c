@@ -12,7 +12,7 @@ int leaderboard_load(LeaderboardEntry *entries, int *num_entries) {
 
     FILE *f = fopen(LEADERBOARD_FILE, "r");
     if (f == NULL) {
-        // If file doesn't exist, it's fine, we return 0 entries
+        // If file doesn't exist, we return 0 entries
         return 0;
     }
 
