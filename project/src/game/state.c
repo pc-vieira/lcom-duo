@@ -87,6 +87,7 @@ static Sprite *sp_btn_100x60_hover = NULL;
 static Sprite *sp_victory_panel = NULL;
 static Sprite *sp_death_banner = NULL;
 static Sprite *sp_bg_brick = NULL;
+static Sprite *sp_bg_torch = NULL;
 
 static bool p1_facing_left = true;
 static bool p2_facing_left = true;
@@ -159,6 +160,7 @@ void init_game_state() {
         sp_victory_panel = create_sprite(victory_panel_xpm);
         sp_death_banner = create_sprite(death_banner_xpm);
         sp_bg_brick = create_sprite(bg_brick_xpm);
+        sp_bg_torch = create_sprite(bg_torch_xpm);
 
         if (!sp_fireboy) printf("Error loading fireboy XPM\n");
         if (!sp_watergirl) printf("Error loading watergirl XPM\n");
@@ -184,6 +186,7 @@ void init_game_state() {
         if (!sp_victory_panel) printf("Error loading victory_panel XPM\n");
         if (!sp_death_banner) printf("Error loading death_banner XPM\n");
         if (!sp_bg_brick) printf("Error loading bg_brick XPM\n");
+        if (!sp_bg_torch) printf("Error loading bg_torch XPM\n");
     }
 
     // Level Selection Buttons
@@ -360,6 +363,10 @@ void cleanup_game_state() {
     if (sp_bg_brick != NULL) {
         destroy_sprite(sp_bg_brick);
         sp_bg_brick = NULL;
+    }
+    if (sp_bg_torch != NULL) {
+        destroy_sprite(sp_bg_torch);
+        sp_bg_torch = NULL;
     }
 }
 
@@ -720,6 +727,23 @@ void draw_current_state() {
                         }
                     }
                 }
+            }
+        }
+
+        // Draw Background Torches/Lamps
+        if (sp_bg_torch != NULL) {
+            if (selected_level == 1) {
+                vg_draw_sprite(sp_bg_torch, 150, 250);
+                vg_draw_sprite(sp_bg_torch, 400, 150);
+                vg_draw_sprite(sp_bg_torch, 650, 250);
+            } else if (selected_level == 2) {
+                vg_draw_sprite(sp_bg_torch, 100, 200);
+                vg_draw_sprite(sp_bg_torch, 380, 180);
+                vg_draw_sprite(sp_bg_torch, 650, 200);
+            } else if (selected_level == 3) {
+                vg_draw_sprite(sp_bg_torch, 160, 250);
+                vg_draw_sprite(sp_bg_torch, 400, 150);
+                vg_draw_sprite(sp_bg_torch, 640, 250);
             }
         }
 
