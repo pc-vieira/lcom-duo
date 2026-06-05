@@ -29,3 +29,6 @@ implementation_plan.md
 
 # Ficheiros de dados do Leaderboard
 project/leaderboard.txt
+
+# Documentação gerada do Doxygen
+project/doc/
