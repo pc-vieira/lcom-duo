@@ -633,55 +633,93 @@ void update_game_state_mouse(struct packet *pp) {
     }
 }
 
+static void draw_tiled_background() {
+    if (sp_bg_brick != NULL) {
+        uint32_t trans_color = xpm_transparency_color(XPM_8_8_8_8);
+        for (int y = 0; y < SCREEN_HEIGHT; y += 64) {
+            for (int x = 0; x < SCREEN_WIDTH; x += 64) {
+                if (x + 64 <= SCREEN_WIDTH && y + 64 <= SCREEN_HEIGHT) {
+                    vg_draw_sprite(sp_bg_brick, x, y);
+                } else {
+                    for (int i = 0; i < sp_bg_brick->height; i++) {
+                        if (y + i >= SCREEN_HEIGHT) break;
+                        for (int j = 0; j < sp_bg_brick->width; j++) {
+                            if (x + j >= SCREEN_WIDTH) break;
+                            uint32_t color = sp_bg_brick->map[i * sp_bg_brick->width + j];
+                            if (color != trans_color) {
+                                vg_draw_pixel(x + j, y + i, color);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 void draw_current_state() {
     if (current_state == STATE_MENU) {
-        // Draw LCOM DUO Title
-        text_draw_string(372, 100, "LCOM DUO", 0xFFFFFF);
+        // 1. Draw Tiled Brick Background
+        draw_tiled_background();
 
-        // 1. Draw Play Button
+        // 2. Styled container with Gold border
+        vg_draw_rectangle(236, 146, 328, 308, 0xD4AF37); // Gold Border
+        vg_draw_rectangle(240, 150, 320, 300, 0x0A0A14); // Dark Background
+
+        // 3. Header title
+        text_draw_string_scaled(316, 75, "LCOM DUO", 0xD4AF37, 3);
+
+        // 4. Draw Play Button
         bool hover_play = (menu_cursor.x >= play_button.x && menu_cursor.x < play_button.x + play_button.width &&
                            menu_cursor.y >= play_button.y && menu_cursor.y < play_button.y + play_button.height);
         vg_draw_sprite(hover_play ? sp_btn_200x60_hover : sp_btn_200x60_normal, play_button.x, play_button.y);
         text_draw_string(386, play_button.y + 26, "PLAY", 0xFFFFFF);
 
-        // 2. Draw Leaderboard Button
+        // 5. Draw Leaderboard Button
         bool hover_lb = (menu_cursor.x >= leaderboard_button.x && menu_cursor.x < leaderboard_button.x + leaderboard_button.width &&
                          menu_cursor.y >= leaderboard_button.y && menu_cursor.y < leaderboard_button.y + leaderboard_button.height);
         vg_draw_sprite(hover_lb ? sp_btn_200x60_hover : sp_btn_200x60_normal, leaderboard_button.x, leaderboard_button.y);
         text_draw_string(358, leaderboard_button.y + 26, "LEADERBOARD", 0xFFFFFF);
 
-        // 3. Draw Exit Button
+        // 6. Draw Exit Button
         bool hover_exit = (menu_cursor.x >= exit_button.x && menu_cursor.x < exit_button.x + exit_button.width &&
                            menu_cursor.y >= exit_button.y && menu_cursor.y < exit_button.y + exit_button.height);
         vg_draw_sprite(hover_exit ? sp_btn_200x60_hover : sp_btn_200x60_normal, exit_button.x, exit_button.y);
         text_draw_string(386, exit_button.y + 26, "EXIT", 0xFFFFFF);
 
-        // 4. Draw Custom Cursor
+        // 7. Draw Custom Cursor
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     } 
     else if (current_state == STATE_LEVEL_SELECT) {
-        // Draw SELECT LEVEL Title
-        text_draw_string(358, 100, "SELECT LEVEL", 0xFFFFFF);
+        // 1. Draw Tiled Brick Background
+        draw_tiled_background();
 
-        // Draw Level 1 Button
+        // 2. Styled container with Gold border
+        vg_draw_rectangle(206, 176, 388, 238, 0xD4AF37); // Gold Border
+        vg_draw_rectangle(210, 180, 380, 230, 0x0A0A14); // Dark Background
+
+        // 3. Header title
+        text_draw_string_scaled(316, 95, "SELECT LEVEL", 0xD4AF37, 2);
+
+        // 4. Draw Level 1 Button
         bool hover_l1 = (menu_cursor.x >= level1_button.x && menu_cursor.x < level1_button.x + level1_button.width &&
                          menu_cursor.y >= level1_button.y && menu_cursor.y < level1_button.y + level1_button.height);
         vg_draw_sprite(hover_l1 ? sp_btn_130x60_hover : sp_btn_130x60_normal, level1_button.x, level1_button.y);
         text_draw_string(level1_button.x + 41, 246, "LEVEL 1", 0xFFFFFF);
 
-        // Draw Level 2 Button
+        // 5. Draw Level 2 Button
         bool hover_l2 = (menu_cursor.x >= level2_button.x && menu_cursor.x < level2_button.x + level2_button.width &&
                          menu_cursor.y >= level2_button.y && menu_cursor.y < level2_button.y + level2_button.height);
         vg_draw_sprite(hover_l2 ? sp_btn_130x60_hover : sp_btn_130x60_normal, level2_button.x, level2_button.y);
         text_draw_string(level2_button.x + 41, 246, "LEVEL 2", 0xFFFFFF);
 
-        // Draw Back Button
+        // 6. Draw Back Button
         bool hover_back = (menu_cursor.x >= back_button.x && menu_cursor.x < back_button.x + back_button.width &&
                            menu_cursor.y >= back_button.y && menu_cursor.y < back_button.y + back_button.height);
         vg_draw_sprite(hover_back ? sp_btn_200x60_hover : sp_btn_200x60_normal, back_button.x, back_button.y);
         text_draw_string(back_button.x + 86, 346, "BACK", 0xFFFFFF);
 
-        // Draw Custom Cursor
+        // 7. Draw Custom Cursor
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     }
     else if (current_state == STATE_GAMEPLAY || current_state == STATE_PAUSE) {
@@ -826,11 +864,13 @@ void draw_current_state() {
             vg_draw_circle(p2.x, p2.y, p2.radius, p2.color);
         }
 
-        // 4. Draw Timer at Top Right
+        // 4. Draw Timer at Top Center
         int display_time = total_game_time + game_time_elapsed_secs;
         char time_str[16];
         sprintf(time_str, "TIME: %02d:%02d", display_time / 60, display_time % 60);
-        text_draw_string(680, 20, time_str, 0xFFFFFF);
+        vg_draw_rectangle(349, 7, 102, 24, 0xD4AF37); // Gold Border
+        vg_draw_rectangle(350, 8, 100, 22, 0x1E120A); // Dark Wood/Charcoal Background
+        text_draw_string(362, 15, time_str, 0xFFB300);
 
         // 5. Draw Death Banner if any player died
         if (p1.dead || p2.dead) {
@@ -843,7 +883,7 @@ void draw_current_state() {
             // Draw Pause Box using the victory panel
             vg_draw_sprite(sp_victory_panel, 200, 150);
 
-            text_draw_string(367, 175, "GAME PAUSED", 0x00FFFF); // Centered cyan title
+            text_draw_string(367, 175, "GAME PAUSED", 0xD4AF37); // Centered gold title
 
             // 1. Resume Button
             bool hover_resume = (menu_cursor.x >= pause_resume_button.x && menu_cursor.x < pause_resume_button.x + pause_resume_button.width &&
@@ -886,11 +926,11 @@ void draw_current_state() {
             } else {
                 strcpy(name_display, player_name);
             }
-            text_draw_string(380, 300, name_display, 0x00FFFF);
+            text_draw_string(380, 300, name_display, 0xFFB300);
 
-            text_draw_string(307, 350, "PRESS ENTER TO SAVE", 0xFFFF00);
+            text_draw_string(307, 350, "PRESS ENTER TO SAVE", 0xFFB300);
         } else {
-            text_draw_string(270, 260, "COMPLETED LEVEL 3!", 0x00FFFF);
+            text_draw_string(270, 260, "COMPLETED LEVEL 3!", 0xD4AF37);
             
             // Draw a central Victory Box XPM
             bool hover_victory = (menu_cursor.x >= 350 && menu_cursor.x < 450 &&
@@ -898,7 +938,7 @@ void draw_current_state() {
             vg_draw_sprite(hover_victory ? sp_btn_100x60_hover : sp_btn_100x60_normal, 350, 290);
             text_draw_string(386, 316, "MENU", 0xFFFFFF);
 
-            text_draw_string(280, 360, "PRESS ENTER TO MENU", 0xFFFF00);
+            text_draw_string(280, 360, "PRESS ENTER TO MENU", 0xFFB300);
         }
 
         // Draw Custom Cursor in game over screen
@@ -949,20 +989,20 @@ void draw_current_state() {
             }
         }
 
-        // 2. Styled container with glowing teal border
-        vg_draw_rectangle(116, 56, 568, 488, 0x00FFCC); // Glowing Border
+        // 2. Styled container with Gold border
+        vg_draw_rectangle(116, 56, 568, 488, 0xD4AF37); // Gold Border
         vg_draw_rectangle(120, 60, 560, 480, 0x0A0A14); // Dark Background
 
         // 3. Header title
-        text_draw_string(240, 85, "LEADERBOARD / HIGH SCORES", 0x00FFCC);
+        text_draw_string_scaled(225, 80, "LEADERBOARD / HIGH SCORES", 0xD4AF37, 2);
         
         // 4. Columns and divider line
-        text_draw_string(150, 130, "RANK", 0xFFFF00);
-        text_draw_string(230, 130, "NAME", 0xFFFF00);
-        text_draw_string(330, 130, "TIME", 0xFFFF00);
-        text_draw_string(450, 130, "DATE / TIME", 0xFFFF00);
+        text_draw_string(180, 130, "RANK", 0xFFB300);
+        text_draw_string(270, 130, "NAME", 0xFFB300);
+        text_draw_string(390, 130, "TIME", 0xFFB300);
+        text_draw_string(500, 130, "DATE / TIME", 0xFFB300);
         
-        vg_draw_rectangle(140, 155, 520, 3, 0x00FFCC); // Teal Divider Line
+        vg_draw_rectangle(140, 155, 520, 3, 0xD4AF37); // Gold Divider Line
 
         // 5. Entries list
         for (int i = 0; i < num_leaderboard_entries; i++) {
@@ -973,13 +1013,13 @@ void draw_current_state() {
 
             char rank_str[8];
             sprintf(rank_str, "#%d", i + 1);
-            text_draw_string(150, 180 + i * 50, rank_str, color);
+            text_draw_string(180, 180 + i * 50, rank_str, color);
 
-            text_draw_string(230, 180 + i * 50, leaderboard_cache[i].name, color);
+            text_draw_string(270, 180 + i * 50, leaderboard_cache[i].name, color);
 
             char time_str[16];
             sprintf(time_str, "%02d:%02d", leaderboard_cache[i].time_secs / 60, leaderboard_cache[i].time_secs % 60);
-            text_draw_string(330, 180 + i * 50, time_str, color);
+            text_draw_string(390, 180 + i * 50, time_str, color);
 
             char date_str[32];
             sprintf(date_str, "%02d/%02d/20%02d  %02d:%02d", 
@@ -988,7 +1028,7 @@ void draw_current_state() {
                     leaderboard_cache[i].year, 
                     leaderboard_cache[i].hour, 
                     leaderboard_cache[i].min);
-            text_draw_string(450, 180 + i * 50, date_str, color);
+            text_draw_string(500, 180 + i * 50, date_str, color);
         }
 
         // 6. Back Button

@@ -25,6 +25,7 @@ void text_draw_char(int x, int y, char c, uint32_t color);
  * @param color Color of the text
  */
 void text_draw_string(int x, int y, const char *str, uint32_t color);
+void text_draw_string_scaled(int x, int y, const char *str, uint32_t color, int scale);
 
 /**
  * @brief Draws an unsigned integer at (x, y)

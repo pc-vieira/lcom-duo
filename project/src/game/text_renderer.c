@@ -96,6 +96,39 @@ void text_draw_string(int x, int y, const char *str, uint32_t color) {
     }
 }
 
+void text_draw_char_scaled(int x, int y, char c, uint32_t color, int scale) {
+    if (c >= 'a' && c <= 'z') c = c - 'a' + 'A'; // Convert to uppercase
+    
+    int idx = (int)c - 32; // Font starts at ASCII 32 (' ')
+    if (idx < 0 || idx > 58) return; // Only 32..90 supported
+
+    const uint8_t *glyph = font_6x8[idx];
+
+    for (int row = 0; row < CHAR_HEIGHT; row++) {
+        for (int col = 0; col < CHAR_WIDTH; col++) {
+            // Check if bit col is set in this row
+            if (glyph[row] & (1 << col)) {
+                // Draw a scale x scale block of pixels
+                for (int dy = 0; dy < scale; dy++) {
+                    for (int dx = 0; dx < scale; dx++) {
+                        vg_draw_pixel(x + col * scale + dx, y + row * scale + dy, color);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void text_draw_string_scaled(int x, int y, const char *str, uint32_t color, int scale) {
+    if (!str) return;
+    int cursor_x = x;
+    while (*str) {
+        text_draw_char_scaled(cursor_x, y, *str, color, scale);
+        cursor_x += (CHAR_WIDTH + 1) * scale;
+        str++;
+    }
+}
+
 void text_draw_uint(int x, int y, unsigned int value, uint32_t color) {
     char buf[12];
     int i = 0;
