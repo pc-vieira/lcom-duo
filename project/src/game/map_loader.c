@@ -32,7 +32,7 @@ int map_load(const char *path, LevelData *level_out) {
         char directive[16];
         if (sscanf(line, "%15s", directive) != 1) continue;
 
-        int x, y, w, h, val1, val2;
+        int x, y, w, h, val1;
 
         if (strcmp(directive, "P") == 0) {
             if (sscanf(line, "%*s %d %d %d %d", &x, &y, &w, &h) == 4) {
@@ -89,7 +89,8 @@ int map_load(const char *path, LevelData *level_out) {
             }
         }
         else if (strcmp(directive, "DOOR") == 0) {
-            if (sscanf(line, "%*s %d %d %d %d %i %d", &x, &y, &w, &h, &val1, &val2) == 6) { // val1 is color, val2 is trigger plate idx
+            int idx1 = -1, idx2 = -1;
+            if (sscanf(line, "%*s %d %d %d %d %i %d %d", &x, &y, &w, &h, &val1, &idx1, &idx2) >= 6) { // val1 is color, idx1 & idx2 are trigger plate idxs
                 if (level_out->num_doors < 5) {
                     Door *door = &level_out->doors[level_out->num_doors];
                     door->bounds.x = x;
@@ -97,7 +98,8 @@ int map_load(const char *path, LevelData *level_out) {
                     door->bounds.width = w;
                     door->bounds.height = h;
                     door->color = (uint32_t)val1;
-                    door->trigger_plate_idx = val2;
+                    door->trigger_plate_idx = idx1;
+                    door->trigger_plate_idx2 = idx2;
                     door->open = false;
                     level_out->num_doors++;
                 }

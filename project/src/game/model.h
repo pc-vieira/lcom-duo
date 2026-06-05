@@ -60,7 +60,8 @@ typedef struct {
     AABB bounds;
     bool open;
     uint32_t color;
-    int trigger_plate_idx; // Index of the plate that opens it (-1 if opened by keys)
+    int trigger_plate_idx;  // Index of the plate that opens it (-1 if opened by keys)
+    int trigger_plate_idx2; // Index of a second plate that opens it (-1 if none)
 } Door;
 
 // Represents the current state of user inputs (Keyboard and Mouse)
