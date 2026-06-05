@@ -416,10 +416,10 @@ void load_level(int level_num) {
     exit_height = data.exit_height;
 
     // Call reset to apply spawns and state flags for the loaded level
-    reset_current_level();
+    reset_current_level(true);
 }
 
-void reset_current_level() {
+void reset_current_level(bool reset_timer) {
     p1.x = p1_start_x;
     p1.y = p1_start_y;
     p1.vx = 0;
@@ -444,8 +444,10 @@ void reset_current_level() {
         keys[i].collected = false;
     }
 
-    game_time_elapsed_secs = 0;
-    timer_tick_counter = 0;
+    if (reset_timer) {
+        game_time_elapsed_secs = 0;
+        timer_tick_counter = 0;
+    }
 }
 
 static bool player_on_exit(Player *p) {
@@ -620,7 +622,7 @@ void update_game_state_mouse(struct packet *pp) {
             else if (menu_cursor.x >= pause_restart_button.x && menu_cursor.x < pause_restart_button.x + pause_restart_button.width &&
                      menu_cursor.y >= pause_restart_button.y && menu_cursor.y < pause_restart_button.y + pause_restart_button.height) {
                 
-                reset_current_level();
+                reset_current_level(true);
                 current_state = STATE_GAMEPLAY;
             }
             // 3. Main Menu Button
@@ -868,10 +870,16 @@ void draw_current_state() {
         vg_draw_rectangle(350, 8, 100, 22, 0x1E120A); // Dark Wood/Charcoal Background
         text_draw_string(362, 15, time_str, 0xFFB300);
 
-        // 5. Draw Death Banner if any player died
+        // 5. Draw Death Panel in the center of the screen if any player died
         if (p1.dead || p2.dead) {
-            vg_draw_sprite(sp_death_banner, 0, 0);
-            text_draw_string(307, 16, "PLAYER DIED! PRESS 'R' TO RETRY", 0xFFFFFF);
+            // Draw centered Game Over Box with a red bevel border
+            vg_draw_rectangle(196, 196, 408, 208, 0xD80000); // Red Outer Border
+            vg_draw_rectangle(198, 198, 404, 204, 0x880000); // Dark Red Inner Border
+            vg_draw_rectangle(200, 200, 400, 200, 0x0A0A14); // Dark Background
+
+            text_draw_string_scaled(307, 230, "GAME OVER", 0xD80000, 3);
+            text_draw_string(337, 290, "PRESS 'R' TO RETRY", 0xFFFFFF);
+            text_draw_string(337, 330, "PRESS ESC TO PAUSE", 0xFFB300);
         }
 
         // Draw Pause Menu overlay if game is paused
@@ -879,7 +887,7 @@ void draw_current_state() {
             // Draw Pause Box using the victory panel
             vg_draw_sprite(sp_victory_panel, 200, 150);
 
-            text_draw_string(367, 175, "GAME PAUSED", 0xD4AF37); // Centered gold title
+            text_draw_string_scaled(324, 175, "GAME PAUSED", 0xD4AF37, 2);
 
             // 1. Resume Button
             bool hover_resume = (menu_cursor.x >= pause_resume_button.x && menu_cursor.x < pause_resume_button.x + pause_resume_button.width &&
@@ -907,14 +915,15 @@ void draw_current_state() {
         // Draw Game Over Screen using victory panel
         vg_draw_sprite(sp_victory_panel, 200, 150);
 
-        text_draw_string(370, 180, "VICTORY!", 0x00FF00);
+        text_draw_string_scaled(318, 170, "VICTORY!", 0xD4AF37, 3);
 
         char final_time_str[32];
         sprintf(final_time_str, "FINAL TIME: %02d:%02d", total_game_time / 60, total_game_time % 60);
-        text_draw_string(320, 220, final_time_str, 0xFFFFFF);
+        text_draw_string(341, 215, final_time_str, 0xFFB300);
 
         if (full_campaign_run) {
-            text_draw_string(290, 260, "ENTER YOUR NAME:", 0xFFFFFF);
+            text_draw_string(348, 245, "COMPLETED GAME!", 0xD4AF37);
+            text_draw_string(344, 280, "ENTER YOUR NAME:", 0xFFFFFF);
 
             char name_display[32];
             if (player_name_len == 0) {
@@ -922,11 +931,11 @@ void draw_current_state() {
             } else {
                 strcpy(name_display, player_name);
             }
-            text_draw_string(380, 300, name_display, 0xFFB300);
+            text_draw_string_scaled(345, 310, name_display, 0xFFB300, 2);
 
-            text_draw_string(307, 350, "PRESS ENTER TO SAVE", 0xFFB300);
+            text_draw_string(334, 365, "PRESS ENTER TO SAVE", 0xFFB300);
         } else {
-            text_draw_string(270, 260, "COMPLETED LEVEL 3!", 0xD4AF37);
+            text_draw_string(337, 255, "COMPLETED LEVEL 2!", 0xD4AF37);
             
             // Draw a central Victory Box XPM
             bool hover_victory = (menu_cursor.x >= 350 && menu_cursor.x < 450 &&
@@ -934,7 +943,7 @@ void draw_current_state() {
             vg_draw_sprite(hover_victory ? sp_btn_100x60_hover : sp_btn_100x60_normal, 350, 290);
             text_draw_string(386, 316, "MENU", 0xFFFFFF);
 
-            text_draw_string(280, 360, "PRESS ENTER TO MENU", 0xFFB300);
+            text_draw_string(334, 370, "PRESS ENTER TO MENU", 0xFFB300);
         }
 
         // Draw Custom Cursor in game over screen
@@ -944,7 +953,7 @@ void draw_current_state() {
         // Draw Level Complete Screen using victory panel
         vg_draw_sprite(sp_victory_panel, 200, 150);
 
-        text_draw_string(352, 175, "LEVEL COMPLETED!", 0x00FF00);
+        text_draw_string_scaled(289, 175, "LEVEL COMPLETED!", 0xD4AF37, 2);
 
         // Next Level Button
         bool hover_next = (menu_cursor.x >= next_level_button.x && menu_cursor.x < next_level_button.x + next_level_button.width &&

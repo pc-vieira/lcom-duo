@@ -130,7 +130,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
                 set_current_state(STATE_MENU);
               }
             } else if (full_scancode == 0x13 && get_current_state() == STATE_GAMEPLAY) { // R make code in gameplay
-              reset_current_level();
+              reset_current_level(false);
             } else {
               if (get_current_state() == STATE_GAMEPLAY) {
                 update_kbd_controls(&input, full_scancode);

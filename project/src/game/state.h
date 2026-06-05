@@ -56,7 +56,7 @@ void load_level(int level_num);
 /**
  * @brief Resets the current level's dynamic entities (players, keys, doors)
  */
-void reset_current_level();
+void reset_current_level(bool reset_timer);
 
 /**
  * @brief Updates the game state logic on every timer tick
