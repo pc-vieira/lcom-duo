@@ -3,8 +3,8 @@
 
 #include "model.h"
 
-#define WALK_SPEED 5
-#define JUMP_VELOCITY -18
+#define WALK_SPEED 4
+#define JUMP_VELOCITY -13
 
 /**
  * @brief Updates players positions and velocities based on input and physics

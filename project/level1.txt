@@ -1,70 +1,73 @@
-# Level 1 - Cooperação Vertical e Escada
-# Formato: 
-#   P x y w h                  -> plataforma solida
-#   LAVA x y w h               -> perigo Lava
-#   WATER x y w h              -> perigo Agua
-#   ACID x y w h               -> perigo Acido
-#   KEY x y radius color_hex   -> chave colecionavel
-#   PLATE x y w h color_hex    -> placa de pressao
-#   DOOR x y w h color_hex trigger_plate_idx -> porta bloqueadora
-#   SPAWN1 x y                 -> spawn do Fireboy
-#   SPAWN2 x y                 -> spawn da Watergirl
-#   EXIT x y w h               -> zona de saida
+# Level 1 - Zig-Zag Cooperação Vertical
+# Janela standard de 800x600
+# =================================================================
+# SPAWNS E SAÍDA
+# =================================================================
+SPAWN1 80 520     # Watergirl (Azul) - Canto inferior esquerdo
+SPAWN2 720 520    # Fireboy (Laranja) - Canto inferior direito
+EXIT 720 100 60 80
 
-SPAWN1 40 520
-SPAWN2 100 520
-EXIT 740 80 32 80
-
-# Chao e limites
+# =================================================================
+# LIMITES E CHÃO DO MAPA
+# =================================================================
 P 0 560 800 40
 P -50 0 50 600
 P 800 0 50 600
+P 0 0 800 40
 
-# Piso 1 (y=440)
-P 300 440 200 40
-P 540 440 260 40
+# =================================================================
+# PLATAFORMAS
+# =================================================================
+# --- PISO 1 ---
+P 0 450 150 30
+P 650 450 150 30
 
-# Piso 2 (y=320)
-P 80 320 200 40
-P 600 320 200 40
+# --- DEGRAUS DO CHÃO ---
+P 200 512 60 40
+P 540 512 60 40
 
-# Piso 3 (y=160)
-P 500 160 300 40
+# --- PLATAFORMAS FLUTUANTES PISO 1→2 ---
+P 160 375 80 10
+P 560 375 80 10
 
-# Plataformas intermediarias de salto
-P 230 490 60 30
-P 700 380 60 30
-P 120 240 60 30
-P 680 230 80 30
+# --- PISO 2 CENTRAL ---
+P 280 310 240 30
 
-# Placas de Pressao
-# Placa 0 (Chao - ativada pela Watergirl)
-PLATE 190 550 30 10 0xFFA500
-# Placa 1 (Piso 1 - ativada pelo Fireboy)
-PLATE 450 430 30 10 0xFFA500
-# Placa 2 (Piso 2 esquerdo - ativada pelo Fireboy)
-PLATE 120 310 30 10 0xFFA500
-# Placa 3 (Piso 3 - ativada pela Watergirl na saida)
-PLATE 700 150 30 10 0xFFA500
+# --- BLOCO SOBRE O ÁCIDO ---
+P 330 240 120 20
 
-# Portas
-# Porta 0 (Chao - aberta pela Placa 0)
-DOOR 280 440 20 120 0x8B4513 0
-# Porta 1 (Piso 1 - aberta pela Placa 1)
-DOOR 520 440 20 120 0x8B4513 1
-# Porta 2 (Piso 3 - aberta pela Placa 2)
-DOOR 640 160 20 140 0x8B4513 2
-# Porta 3 (Piso 2 - aberta pela Placa 3)
-DOOR 220 200 20 120 0x8B4513 3
+# --- ESCADAS PARA O PISO 3 ---
+P 40 310 60 10
 
-# Chaves
-KEY 100 280 10 0xFFFF00
-KEY 760 280 10 0x00FFFF
+# --- PISO 3 ---
+P 0 170 280 30
+P 500 170 300 30
 
-# Perigos
-# Agua no chao (Watergirl atravessa, Fireboy pula)
-WATER 130 550 50 10
-# Lava no Piso 1 (Fireboy atravessa, Watergirl pula)
-LAVA 320 430 60 10
-# Acido no Piso 2 (Ambos saltam)
-ACID 640 310 60 10
+# =================================================================
+# PERIGOS
+# =================================================================
+WATER 710 440 40 10
+LAVA 60 440 40 10
+ACID 320 550 160 10
+ACID 320 300 160 10
+
+# =================================================================
+# PLACAS DE PRESSÃO (PLATE x y w h color trigger_idx)
+# =================================================================
+
+PLATE 130 160 20 10 0xFF0000    # Placa 0
+PLATE 650 160 20 10 0xFF0000    # Placa 0
+PLATE 580 365 20 10 0x0000FF    # Placa 1
+
+# =================================================================
+# PORTAS (DOOR x y w h color trigger_plate_idx)
+# =================================================================
+
+DOOR 600 50 20 120 0x8B4513 0
+DOOR 115 205 20 240 0x8B4513 1
+
+# =================================================================
+# COLECIONÁVEIS (CHAVES)
+# =================================================================
+KEY 70 290 10 0xFFFF00
+KEY 782 420 10 0x00FFFF
