@@ -804,14 +804,10 @@ void draw_current_state() {
         }
 
         // 2. Draw Exit Zone (Exit door)
-        for (int y = exit_y; y < exit_y + exit_height; y += 16) {
-            for (int x = exit_x; x < exit_x + exit_width; x += 16) {
-                if (sp_exit_door != NULL) {
-                    vg_draw_sprite(sp_exit_door, x, y);
-                } else {
-                    vg_draw_rectangle(x, y, 16, 16, 0xFFFF00);
-                }
-            }
+        if (sp_exit_door != NULL) {
+            vg_draw_sprite(sp_exit_door, exit_x, exit_y);
+        } else {
+            vg_draw_rectangle(exit_x, exit_y, exit_width, exit_height, 0xFFFF00);
         }
 
         // 3. Draw Players (Scaled by 2, Flipped based on movement direction, Grayscale on death)
