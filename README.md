@@ -63,8 +63,8 @@ We declare that:
 4. We have not used AI tools to generate complete solutions that we present as entirely our own unaided work, and we have avoided plagiarism, whether from AI outputs or other sources.  
 5. If asked, we will provide details of which tools we used, for which files or parts of the project, and how we verified and adapted their outputs.
 
-Signed: `<Pedro Vieira>`, `<Pedro Lopes>`, `<Pedro Babo>`, `<Flavio Magalhaes>`  
-Date: `<10/03/2026>`
+Signed: `<Pedro Vieira>`, `<Pedro Lopes>`, `<Flavio Magalhaes>`  
+Date: `<05/06/2026>`
 
 ## Authors and acknowledgment
 
@@ -73,5 +73,4 @@ Group members:
 
 Pedro Vieira <up202407613@up.pt>
 Pedro Lopes <up202405618@up.pt>
-Pedro Babo <up202405314@up.pt>
 Flavio Magalhaes <up202309694@up.pt>
