@@ -1,3 +1,8 @@
+/**
+ * @file state.h
+ * @brief Game state machine and screen management.
+ */
+
 #ifndef _LCOM_STATE_H_
 #define _LCOM_STATE_H_
 
@@ -9,31 +14,38 @@
 #define SCREEN_WIDTH 800
 #define SCREEN_HEIGHT 600
 
+/**
+ * @brief Enumeration of game states.
+ */
 typedef enum {
-    STATE_MENU,
-    STATE_LEVEL_SELECT,
-    STATE_GAMEPLAY,
-    STATE_LEVEL_COMPLETE,
-    STATE_PAUSE,
-    STATE_GAME_OVER,
-    STATE_LEADERBOARD
+    STATE_MENU,            /*!< Main Menu screen */
+    STATE_LEVEL_SELECT,    /*!< Level Selection screen */
+    STATE_GAMEPLAY,        /*!< Active Gameplay state */
+    STATE_LEVEL_COMPLETE,  /*!< Level Completed screen */
+    STATE_PAUSE,           /*!< Pause menu screen */
+    STATE_GAME_OVER,       /*!< Game Over / Death screen */
+    STATE_LEADERBOARD      /*!< Leaderboard screen */
 } GameState;
 
-// Simple structure for a rectangular button
+/**
+ * @brief Simple structure for a rectangular UI button.
+ */
 typedef struct {
-    int x;
-    int y;
-    int width;
-    int height;
-    uint32_t base_color;
-    uint32_t hover_color;
+    int x;                 /*!< Top-left X coordinate */
+    int y;                 /*!< Top-left Y coordinate */
+    int width;             /*!< Button width */
+    int height;            /*!< Button height */
+    uint32_t base_color;   /*!< Button color in default state */
+    uint32_t hover_color;  /*!< Button color when hovered by cursor */
 } Button;
 
-// Cursor structure
+/**
+ * @brief Cursor structure for mouse positioning.
+ */
 typedef struct {
-    int x;
-    int y;
-    uint32_t color;
+    int x;                 /*!< Cursor X coordinate */
+    int y;                 /*!< Cursor Y coordinate */
+    uint32_t color;        /*!< Cursor color */
 } Cursor;
 
 /**

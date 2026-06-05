@@ -1,3 +1,8 @@
+/**
+ * @file main.c
+ * @brief Main entry point of the game application, sets up device subscriptions and the main loop.
+ */
+
 #include <lcom/lcf.h>
 #include <lcom/timer.h>
 #include <stdint.h>
@@ -16,6 +21,9 @@
 #include "game/physics.h"
 #include "game/state.h"
 
+/**
+ * @brief LCF main function. Calls lcf_start().
+ */
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
   lcf_trace_calls("/home/lcom/labs/project/trace.txt");
@@ -28,6 +36,13 @@ int main(int argc, char *argv[]) {
   return 0;
 }
 
+/**
+ * @brief Main execution loop of the game. Subscribes to interrupts and dispatches events.
+ * 
+ * @param argc Argument count
+ * @param argv Argument vector
+ * @return int 0 on success, non-zero on error
+ */
 int(proj_main_loop)(int argc, char *argv[]) {
   uint8_t timer_bit_no = 0;
   uint8_t kbd_bit_no = 1;

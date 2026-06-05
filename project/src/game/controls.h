@@ -1,3 +1,8 @@
+/**
+ * @file controls.h
+ * @brief Keyboard and mouse input mapping logic.
+ */
+
 #ifndef _LCOM_CONTROLS_H_
 #define _LCOM_CONTROLS_H_
 

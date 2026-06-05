@@ -1,3 +1,8 @@
+/**
+ * @file leaderboard.h
+ * @brief Leaderboard persistence and entry handling logic.
+ */
+
 #ifndef _LCOM_LEADERBOARD_H_
 #define _LCOM_LEADERBOARD_H_
 
@@ -6,14 +11,17 @@
 
 #define MAX_LEADERBOARD_ENTRIES 5
 
+/**
+ * @brief Represents a single entry in the leaderboard.
+ */
 typedef struct {
-    char name[10]; // 9 chars + null (fits up to 8 chars typed)
-    int time_secs; // Score (completion time in seconds)
-    uint8_t day;
-    uint8_t month;
-    uint8_t year;
-    uint8_t hour;
-    uint8_t min;
+    char name[10]; /*!< Name of the player/team (null-terminated) */
+    int time_secs; /*!< Completion time score in seconds */
+    uint8_t day;   /*!< Day of the score */
+    uint8_t month; /*!< Month of the score */
+    uint8_t year;  /*!< Year of the score */
+    uint8_t hour;  /*!< Hour of the score */
+    uint8_t min;   /*!< Minute of the score */
 } LeaderboardEntry;
 
 /**
