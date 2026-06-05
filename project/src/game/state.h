@@ -49,7 +49,7 @@ void cleanup_game_state();
 /**
  * @brief Loads a specific level layout
  * 
- * @param level_num The number of the level to load (1, 2, or 3)
+ * @param level_num The number of the level to load (1 or 2)
  */
 void load_level(int level_num);
 

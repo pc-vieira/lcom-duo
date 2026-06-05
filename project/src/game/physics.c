@@ -169,14 +169,17 @@ void update_physics(Player *p1, Player *p2,
     }
 
     for (int i = 0; i < num_doors; i++) {
-        if (doors[i].trigger_plate_idx >= 0 && doors[i].trigger_plate_idx < num_plates) {
-            doors[i].open = plates[doors[i].trigger_plate_idx].pressed;
-            // Support for Level 3: Door 0 can be opened by either Plate 0 or Plate 1
-            if (i == 0 && doors[i].trigger_plate_idx == 0 && num_plates > 1 && num_doors > 1 && doors[1].trigger_plate_idx == -1) {
-                doors[i].open = plates[0].pressed || plates[1].pressed;
-            }
-        } else if (doors[i].trigger_plate_idx == -1) {
+        if (doors[i].trigger_plate_idx == -1) {
             doors[i].open = all_keys_collected;
+        } else {
+            bool should_open = false;
+            if (doors[i].trigger_plate_idx >= 0 && doors[i].trigger_plate_idx < num_plates) {
+                if (plates[doors[i].trigger_plate_idx].pressed) should_open = true;
+            }
+            if (doors[i].trigger_plate_idx2 >= 0 && doors[i].trigger_plate_idx2 < num_plates) {
+                if (plates[doors[i].trigger_plate_idx2].pressed) should_open = true;
+            }
+            doors[i].open = should_open;
         }
     }
 

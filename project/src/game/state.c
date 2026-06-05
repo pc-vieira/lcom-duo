@@ -19,7 +19,6 @@ static Button leaderboard_button; // Added
 static Button lb_back_button;      // Added
 static Button level1_button;
 static Button level2_button;
-static Button level3_button;
 static Button back_button;
 static Button next_level_button;
 static Button lc_menu_button;
@@ -184,26 +183,19 @@ void init_game_state() {
     }
 
     // Level Selection Buttons
-    level1_button.x = SCREEN_WIDTH / 2 - 220;
+    level1_button.x = SCREEN_WIDTH / 2 - 145;
     level1_button.y = SCREEN_HEIGHT / 2 - 80;
     level1_button.width = 130;
     level1_button.height = 60;
     level1_button.base_color = 0x008888;  // Dark Teal
     level1_button.hover_color = 0x00FFFF; // Bright Cyan
 
-    level2_button.x = SCREEN_WIDTH / 2 - 65;
+    level2_button.x = SCREEN_WIDTH / 2 + 15;
     level2_button.y = SCREEN_HEIGHT / 2 - 80;
     level2_button.width = 130;
     level2_button.height = 60;
     level2_button.base_color = 0x008888;  // Dark Teal
     level2_button.hover_color = 0x00FFFF; // Bright Cyan
-
-    level3_button.x = SCREEN_WIDTH / 2 + 90;
-    level3_button.y = SCREEN_HEIGHT / 2 - 80;
-    level3_button.width = 130;
-    level3_button.height = 60;
-    level3_button.base_color = 0x008888;  // Dark Teal
-    level3_button.hover_color = 0x00FFFF; // Bright Cyan
 
     back_button.x = SCREEN_WIDTH / 2 - 100;
     back_button.y = SCREEN_HEIGHT / 2 + 20;
@@ -493,7 +485,7 @@ void update_game_state_tick(InputState *in) {
 
             if (all_keys_collected) {
                 total_game_time += game_time_elapsed_secs;
-                if (selected_level < 3) {
+                if (selected_level < 2) {
                     current_state = STATE_LEVEL_COMPLETE;
                 } else {
                     current_state = STATE_GAME_OVER;
@@ -560,14 +552,6 @@ void update_game_state_mouse(struct packet *pp) {
                 load_level(2);
                 current_state = STATE_GAMEPLAY;
             }
-            // Check if Level 3 is clicked
-            else if (menu_cursor.x >= level3_button.x && menu_cursor.x < level3_button.x + level3_button.width &&
-                     menu_cursor.y >= level3_button.y && menu_cursor.y < level3_button.y + level3_button.height) {
-                total_game_time = 0;
-                full_campaign_run = false;
-                load_level(3);
-                current_state = STATE_GAMEPLAY;
-            }
             // Check if Back is clicked
             else if (menu_cursor.x >= back_button.x && menu_cursor.x < back_button.x + back_button.width &&
                      menu_cursor.y >= back_button.y && menu_cursor.y < back_button.y + back_button.height) {
@@ -595,7 +579,7 @@ void update_game_state_mouse(struct packet *pp) {
     else if (current_state == STATE_LEVEL_COMPLETE) {
         if (pp->lb) {
             // Next Level Button
-            if (selected_level < 3 &&
+            if (selected_level < 2 &&
                 menu_cursor.x >= next_level_button.x && menu_cursor.x < next_level_button.x + next_level_button.width &&
                 menu_cursor.y >= next_level_button.y && menu_cursor.y < next_level_button.y + next_level_button.height) {
                 
@@ -676,12 +660,6 @@ void draw_current_state() {
                          menu_cursor.y >= level2_button.y && menu_cursor.y < level2_button.y + level2_button.height);
         vg_draw_sprite(hover_l2 ? sp_btn_130x60_hover : sp_btn_130x60_normal, level2_button.x, level2_button.y);
         text_draw_string(level2_button.x + 41, 246, "LEVEL 2", 0xFFFFFF);
-
-        // Draw Level 3 Button
-        bool hover_l3 = (menu_cursor.x >= level3_button.x && menu_cursor.x < level3_button.x + level3_button.width &&
-                         menu_cursor.y >= level3_button.y && menu_cursor.y < level3_button.y + level3_button.height);
-        vg_draw_sprite(hover_l3 ? sp_btn_130x60_hover : sp_btn_130x60_normal, level3_button.x, level3_button.y);
-        text_draw_string(level3_button.x + 41, 246, "LEVEL 3", 0xFFFFFF);
 
         // Draw Back Button
         bool hover_back = (menu_cursor.x >= back_button.x && menu_cursor.x < back_button.x + back_button.width &&

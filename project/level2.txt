@@ -1,41 +1,73 @@
-# Level 2 - Plataformas em escada e perigos divididos
-# Formato: 
-#   P x y w h                  -> plataforma solida
-#   LAVA x y w h               -> perigo Lava
-#   WATER x y w h              -> perigo Agua
-#   ACID x y w h               -> perigo Acido
-#   KEY x y radius color_hex   -> chave colecionavel
-#   PLATE x y w h color_hex    -> placa de pressao
-#   DOOR x y w h color_hex trigger_plate_idx -> porta bloqueadora
-#   SPAWN1 x y                 -> spawn do Fireboy
-#   SPAWN2 x y                 -> spawn da Watergirl
-#   EXIT x y w h               -> zona de saida
+# Level 2
+# Janela standard de 800x600
+# =================================================================
+# SPAWNS E SAÍDA
+# =================================================================
+SPAWN1 80 520     # Azul - Canto inferior esquerdo
+SPAWN2 720 520    # Laranja - Canto inferior direito
+EXIT 730 90 60 80
 
-SPAWN1 40 460
-SPAWN2 100 460
-EXIT 768 480 32 80
-
-# Chao e paredes invisiveis
+# =================================================================
+# LIMITES E CHÃO DO MAPA
+# =================================================================
 P 0 560 800 40
 P -50 0 50 600
 P 800 0 50 600
+P 0 0 800 40
 
-# Plataformas flutuantes
-P 200 440 150 30
-P 450 440 150 30
+# =================================================================
+# PLATAFORMAS
+# =================================================================
+# --- PISO 1 ---
+P 0 450 150 30
+P 650 450 150 30
 
-# Placas de Pressao
-PLATE 260 430 30 10 0xFFA500
-PLATE 510 430 30 10 0xFFA500
+# --- DEGRAUS DO CHÃO ---
+P 200 512 60 40
+P 540 512 60 40
 
-# Portas
-DOOR 400 440 20 120 0x8B4513 0
-DOOR 700 480 20 80 0x8B4513 1
+# --- PLATAFORMAS FLUTUANTES PISO 1→2 ---
+P 160 375 80 10
+P 560 375 80 10
 
-# Chaves
-KEY 220 390 10 0xFFFF00
-KEY 570 390 10 0x00FFFF
+# --- PISO 2 CENTRAL ---
+P 280 310 240 30
 
-# Perigos (Lava e Agua)
-WATER 200 550 80 10
-LAVA 520 550 80 10
+# --- BLOCO SOBRE O ÁCIDO ---
+P 330 240 120 20
+
+# --- ESCADAS PARA O PISO 3 ---
+P 40 310 60 10
+
+# --- PISO 3 ---
+P 0 170 280 30
+P 500 170 300 30
+
+# =================================================================
+# PERIGOS
+# =================================================================
+WATER 710 440 40 10
+LAVA 60 440 40 10
+ACID 320 550 160 10
+ACID 320 300 160 10
+
+# =================================================================
+# PLACAS DE PRESSÃO (PLATE x y w h color trigger_idx)
+# =================================================================
+
+PLATE 130 160 20 10 0xFF0000    # Placa 0
+PLATE 650 160 20 10 0xFF0000    # Placa 0
+PLATE 580 365 20 10 0x0000FF    # Placa 1
+
+# =================================================================
+# PORTAS (DOOR x y w h color trigger_plate_idx)
+# =================================================================
+
+DOOR 600 50 20 120 0x8B4513 0 1
+DOOR 115 205 20 240 0x8B4513 2
+
+# =================================================================
+# COLECIONÁVEIS (CHAVES)
+# =================================================================
+KEY 70 290 10 0xFFFF00
+KEY 782 420 10 0x00FFFF
