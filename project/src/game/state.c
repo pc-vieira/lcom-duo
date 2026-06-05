@@ -948,35 +948,78 @@ void draw_current_state() {
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     }
     else if (current_state == STATE_LEADERBOARD) {
-        // Draw Leaderboard Screen
-        vg_draw_rectangle(120, 60, 560, 480, 0x222222); // Container Box
+        // 1. Draw Tiled Brick Background
+        if (sp_bg_brick != NULL) {
+            uint32_t trans_color = xpm_transparency_color(XPM_8_8_8_8);
+            for (int y = 0; y < SCREEN_HEIGHT; y += 64) {
+                for (int x = 0; x < SCREEN_WIDTH; x += 64) {
+                    if (x + 64 <= SCREEN_WIDTH && y + 64 <= SCREEN_HEIGHT) {
+                        vg_draw_sprite(sp_bg_brick, x, y);
+                    } else {
+                        for (int i = 0; i < sp_bg_brick->height; i++) {
+                            if (y + i >= SCREEN_HEIGHT) break;
+                            for (int j = 0; j < sp_bg_brick->width; j++) {
+                                if (x + j >= SCREEN_WIDTH) break;
+                                uint32_t color = sp_bg_brick->map[i * sp_bg_brick->width + j];
+                                if (color != trans_color) {
+                                    vg_draw_pixel(x + j, y + i, color);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
-        text_draw_string(280, 90, "LEADERBOARD / HIGH SCORES", 0xFFFF00);
+        // 2. Styled container with glowing teal border
+        vg_draw_rectangle(116, 56, 568, 488, 0x00FFCC); // Glowing Border
+        vg_draw_rectangle(120, 60, 560, 480, 0x0A0A14); // Dark Background
 
-        text_draw_string(160, 140, "RANK  NAME   TIME       DATE / TIME", 0x00FFFF);
+        // 3. Header title
+        text_draw_string(240, 85, "LEADERBOARD / HIGH SCORES", 0x00FFCC);
+        
+        // 4. Columns and divider line
+        text_draw_string(150, 130, "RANK", 0xFFFF00);
+        text_draw_string(230, 130, "NAME", 0xFFFF00);
+        text_draw_string(330, 130, "TIME", 0xFFFF00);
+        text_draw_string(450, 130, "DATE / TIME", 0xFFFF00);
+        
+        vg_draw_rectangle(140, 155, 520, 3, 0x00FFCC); // Teal Divider Line
 
+        // 5. Entries list
         for (int i = 0; i < num_leaderboard_entries; i++) {
-            char entry_str[64];
-            sprintf(entry_str, " #%d    %s    %02d:%02d    %02d/%02d/20%02d  %02d:%02d", 
-                    i + 1, 
-                    leaderboard_cache[i].name, 
-                    leaderboard_cache[i].time_secs / 60, 
-                    leaderboard_cache[i].time_secs % 60, 
+            uint32_t color = 0xFFFFFF; // Default White
+            if (i == 0) color = 0xFFD700;      // Gold for 1st
+            else if (i == 1) color = 0xC0C0C0; // Silver for 2nd
+            else if (i == 2) color = 0xCD7F32; // Bronze for 3rd
+
+            char rank_str[8];
+            sprintf(rank_str, "#%d", i + 1);
+            text_draw_string(150, 180 + i * 50, rank_str, color);
+
+            text_draw_string(230, 180 + i * 50, leaderboard_cache[i].name, color);
+
+            char time_str[16];
+            sprintf(time_str, "%02d:%02d", leaderboard_cache[i].time_secs / 60, leaderboard_cache[i].time_secs % 60);
+            text_draw_string(330, 180 + i * 50, time_str, color);
+
+            char date_str[32];
+            sprintf(date_str, "%02d/%02d/20%02d  %02d:%02d", 
                     leaderboard_cache[i].day, 
                     leaderboard_cache[i].month, 
                     leaderboard_cache[i].year, 
                     leaderboard_cache[i].hour, 
                     leaderboard_cache[i].min);
-            text_draw_string(160, 180 + i * 45, entry_str, 0xFFFFFF);
+            text_draw_string(450, 180 + i * 50, date_str, color);
         }
 
-        // Back Button
+        // 6. Back Button
         bool hover_back = (menu_cursor.x >= lb_back_button.x && menu_cursor.x < lb_back_button.x + lb_back_button.width &&
                            menu_cursor.y >= lb_back_button.y && menu_cursor.y < lb_back_button.y + lb_back_button.height);
         vg_draw_sprite(hover_back ? sp_btn_200x60_hover : sp_btn_200x60_normal, lb_back_button.x, lb_back_button.y);
         text_draw_string(386, lb_back_button.y + 26, "BACK", 0xFFFFFF);
 
-        // Draw Custom Cursor
+        // 7. Draw Custom Cursor
         vg_draw_sprite(sp_cursor, menu_cursor.x - 8, menu_cursor.y - 8);
     }
 }
